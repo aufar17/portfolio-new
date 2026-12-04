@@ -109,13 +109,16 @@ const onAnchorClick = (event: MouseEvent) => {
  * jump never happens while the splash keeps the page locked (the splash
  * calls this when it is done), and right after an Inertia visit Lenis may
  * still hold the previous page's height and would clamp the jump to it.
+ *
+ * `force` lands even while scrolling is stopped: the splash lands the page
+ * under its cover, before it lets the visitor see (and scroll) it.
  */
-export function landOnHash() {
+export function landOnHash({ force = false }: { force?: boolean } = {}) {
     const el = location.hash
         ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
         : null;
 
-    if (!el || lenis?.isStopped) {
+    if (!el || (lenis?.isStopped && !force)) {
         return;
     }
 

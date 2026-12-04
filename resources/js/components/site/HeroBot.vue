@@ -89,19 +89,43 @@ onBeforeUnmount(() => {
     voice.kill();
 });
 
-/** Hide before the intro plays (runs inside the hero's motion context). */
-const prepare = () => {
-    gsap.set(root.value, { opacity: 0, scale: 0.4, y: 24 });
+/**
+ * Hide before the intro plays (runs inside the hero's motion context). When
+ * the splash's Abot flies in to take its place (`handOver`), it only waits
+ * unseen, untransformed, for `arrive()`.
+ */
+const prepare = (handOver = false) => {
+    gsap.set(
+        root.value,
+        handOver ? { opacity: 0 } : { opacity: 0, scale: 0.4, y: 24 },
+    );
 };
 
-/** Pop in and wave, as part of the hero intro timeline. */
-const enter = (timeline: gsap.core.Timeline, position: number) => {
+/** Pop in and wave, as part of the hero intro timeline (unless handed over). */
+const enter = (
+    timeline: gsap.core.Timeline,
+    position: number,
+    handOver = false,
+) => {
+    if (handOver) {
+        return;
+    }
+
     timeline
         .to(root.value, { opacity: 1, scale: 1, y: 0, duration: 0.7 }, position)
         .add(wave(parts()), position + 0.45);
 };
 
-defineExpose({ prepare, enter, gesture, react, speak, focus });
+/** The splash is over: show up, waving if its Abot just landed here. */
+const arrive = (seen: boolean) => {
+    gsap.set(root.value, { opacity: 1 });
+
+    if (seen) {
+        gesture('wave');
+    }
+};
+
+defineExpose({ prepare, enter, arrive, gesture, react, speak, focus });
 
 useMotion(root, ({ reduce, desktop }) => {
     if (reduce) {

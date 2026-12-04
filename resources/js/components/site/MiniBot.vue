@@ -21,6 +21,7 @@ import {
     wave,
 } from '@/motion/abotMotion';
 import { gsap, prefersReducedMotion, ScrollTrigger } from '@/motion/gsap';
+import { isIntroCovering, setIntroLanding } from '@/motion/intro';
 import { useMotion } from '@/motion/useMotion';
 import type { BubbleState } from '@/script/landingPage/abotBubble';
 import {
@@ -53,6 +54,9 @@ import { useLocalHour } from '@/script/landingPage/localHour';
  * opens the full dialog above it. On phones it steps aside while the footer
  * is in view. Reduced motion: no flight or idle, the hero robot stays and
  * the corner one simply appears; the bubble just appears.
+ *
+ * When the page opens on a section, it is placed in the corner under the
+ * splash and stays hidden until the splash's Abot lands on it.
  */
 const props = defineProps<{
     personal: any;
@@ -230,8 +234,20 @@ const onBubbleFocusOut = (event: FocusEvent) => {
 };
 
 let timer: ReturnType<typeof setInterval> | undefined;
+let removeLanding: (() => void) | undefined;
 
 onMounted(() => {
+    // The splash's Abot lands here when the page opens on a section.
+    removeLanding = setIntroLanding('corner', {
+        figure: () => figure.value?.$el as Element | undefined,
+        active: () => heading === 1 && !footerHidden,
+        arrive: (seen) => {
+            if (awaitingIntro) {
+                awaitingIntro = false;
+                syncCorner(seen);
+            }
+        },
+    });
     schedule = loadBubbleState();
     due = bubbleDelay(schedule.shown);
     timer = setInterval(tick, TICK * 1000);
@@ -239,6 +255,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+    removeLanding?.();
     clearInterval(timer);
     document.removeEventListener('pointerdown', onPointerDown, true);
     typeTween?.kill();
@@ -297,6 +314,8 @@ let heading = 0;
 let flight: gsap.core.Tween | undefined;
 let footerHidden = false;
 let reduceMotion = false;
+/** Placed in the corner under the splash, waiting for its Abot to land. */
+let awaitingIntro = false;
 
 const FLIGHT_SECONDS = 0.9;
 /** How high the flight arcs above the straight line, in px. */
@@ -364,7 +383,7 @@ const flyerBox = (): Box | null => {
 
 /** Shows the corner Abot when it has landed (and the footer allows it). */
 const syncCorner = (bounce = false) => {
-    const on = heading === 1 && place.t >= 1 && !footerHidden;
+    const on = heading === 1 && place.t >= 1 && !footerHidden && !awaitingIntro;
 
     if (on === visible.value || !root.value) {
         return;
@@ -428,6 +447,9 @@ const fly = (toCorner: boolean, now = false) => {
     flight?.kill();
     flight = undefined;
     heading = target;
+    // Under the splash (the page opened on a section): no flight nobody sees,
+    // and the corner Abot waits for the splash's one to land.
+    awaitingIntro = toCorner && isIntroCovering();
 
     if (shared && !reduceMotion) {
         shared.heroAway = toCorner || startT > 0;
@@ -495,7 +517,10 @@ useMotion(root, ({ reduce, desktop }) => {
                 start: desktop ? 'center 20%' : 'center top',
                 end: 'max',
                 onToggle: (self) =>
-                    fly(self.isActive, performance.now() - created < 500),
+                    fly(
+                        self.isActive,
+                        performance.now() - created < 500 || isIntroCovering(),
+                    ),
             }),
         footer &&
             ScrollTrigger.create({

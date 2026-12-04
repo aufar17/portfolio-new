@@ -21,13 +21,15 @@ import {
  *
  * The parts that move are exposed for whoever animates it (HeroBot.vue).
  * `detail="mini"` drops the small details (circuits, knee, sheen, cheeks)
- * that would only be noise at icon size.
+ * that would only be noise at icon size. `jet` adds a small flame under each
+ * foot (`jets`), for the splash, where Abot flies in.
  */
 withDefaults(
     defineProps<{
         detail?: 'full' | 'mini';
+        jet?: boolean;
     }>(),
-    { detail: 'full' },
+    { detail: 'full', jet: false },
 );
 
 // Clip ids for the two sides, unique per instance.
@@ -43,6 +45,7 @@ const armRight = ref<SVGGElement | null>(null);
 const antenna = ref<SVGGElement | null>(null);
 const halo = ref<SVGCircleElement | null>(null);
 const shadow = ref<SVGEllipseElement | null>(null);
+const jets = ref<SVGGElement | null>(null);
 
 defineExpose({
     body,
@@ -55,6 +58,7 @@ defineExpose({
     antenna,
     halo,
     shadow,
+    jets,
 });
 </script>
 
@@ -81,7 +85,13 @@ defineExpose({
                     rx="2"
                     class="fill-primary"
                 />
-                <circle ref="halo" cx="120" cy="8" r="6" class="fill-brand-red" />
+                <circle
+                    ref="halo"
+                    cx="120"
+                    cy="8"
+                    r="6"
+                    class="fill-brand-red"
+                />
                 <circle cx="120" cy="8" r="6" class="fill-brand-red" />
             </g>
 
@@ -93,6 +103,20 @@ defineExpose({
                     <path :d="A_SPLIT_RIGHT" />
                 </clipPath>
             </defs>
+
+            <!-- Jet flames under the feet (flying only), behind them -->
+            <g v-if="jet" ref="jets">
+                <g v-for="foot in A_FEET" :key="foot.cx">
+                    <path
+                        :d="`M${foot.cx - 12} 198 Q${foot.cx} 238 ${foot.cx + 12} 198 Z`"
+                        class="fill-brand-red"
+                    />
+                    <path
+                        :d="`M${foot.cx - 6} 198 Q${foot.cx} 222 ${foot.cx + 6} 198 Z`"
+                        class="fill-primary-strong"
+                    />
+                </g>
+            </g>
 
             <!-- Oval feet peeking out under the skirt -->
             <ellipse

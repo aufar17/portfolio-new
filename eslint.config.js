@@ -86,6 +86,8 @@ export default defineConfigWithVueTs(
             'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
+            // Installed agent skills (third-party code, not ours to lint or fix)
+            '.agents/**',
         ],
     },
     prettier, // Turn off all rules that might conflict with Prettier

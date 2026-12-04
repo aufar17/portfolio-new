@@ -1,6 +1,6 @@
 # Rencana Refactor Animasi (Motion) — Portfolio
 
-Status: tahap 1–8 **selesai**. **Revisi R1–R8 (§4) selesai** (2026-10-26). **Revisi 2 (R9–R14, §5) selesai** (2026-10-26). **Revisi 3 (R15–R20, §6) selesai** (2026-10-27): R15 selesai. R16 dikerjakan lalu **dicabut atas permintaan user**: semua transisi antar-section dihapus dari landing. R17–R20 selesai. Delapan file transisi yang tak terpakai menunggu keputusan hapus/simpan (lihat R16).
+Status: tahap 1–8 **selesai**. **Revisi R1–R8 (§4) selesai** (2026-10-26). **Revisi 2 (R9–R14, §5) selesai** (2026-10-26). **Revisi 3 (R15–R20, §6) selesai** (2026-10-27): R15 selesai. R16 dikerjakan lalu **dicabut atas permintaan user**: semua transisi antar-section dihapus dari landing. R17–R20 selesai. Delapan file transisi yang tak terpakai menunggu keputusan hapus/simpan (lihat R16). **Revisi 4 (R21 splash screen, §7)**: rencana + pratinjau `docs/splash-variants.html` selesai (2026-10-31). Pertanyaan dijawab (2026-11-01): campuran semua konsep, disetujui. Implementasi campuran lalu **diganti R21b "luar angkasa"** atas permintaan user, **selesai dan teruji** (lihat §7 R21b).
 Branch kerja: `adjustment-design`.
 
 ---
@@ -214,6 +214,7 @@ Temuan di luar lingkup (belum diubah):
    - _Setelah revisi:_ siluet robot **adalah huruf "A" kapital dari logo** (`resources/js/assets/img/logo.png`): segitiga dalam A = visor bermata LED, palang A = panel bahu dengan lengan yang bisa digerakkan, kaki A = kaki bertelapak (berdiri, tidak melayang). Desktop di kolom kanan hero, mobile di atas teks dan lebih kecil. Splash tetap menutup dengan `clip-path: circle()` ke titik robot di posisi barunya.
    - _Revisi 2 (R10):_ siluet tetap A, tetapi **semua sudut membulat** dengan radius dan tebal stroke yang konsisten (robot/mainan ramah, bukan huruf kaku). Path bentuk A disimpan **satu kali** di `components/site/abotShape.ts` dan dipakai semua tempat yang menggambar A.
    - _Revisi 3 (R15):_ bentuk **chibi/mainan**: lebih pendek & lebar, kaki tebal sedikit menggembung, puncak A jadi kubah kepala, visor kapsul, palang jadi sabuk membulat, telapak bulat. Siluet tetap terbaca A. Varian dipilih user dari `docs/abot-variants.html` (diisi setelah dipilih). Geometri tetap satu sumber (`abotShape.ts`, kini juga titik pivot); SVG dipisah ke `AbotFigure.vue` supaya Abot mini (R18) memakai bentuk yang sama.
+   - _Revisi 4 (R21, 2026-11-01):_ splash **tidak lagi menutup dengan `circle()`**. ~~Lembar splash dilipat dari pojok kiri bawah ke kanan atas, sementara Abot (setelah "menyala") terbang ke tempatnya~~ → **R21b**: splash = **luar angkasa**, selalu malam (token dark, juga di light mode). huruf **A logo muncul sebagai rasi bintang** dengan nama pemilik + "Portfolio" di bawahnya (identitas, permintaan user). **Abot sendiri** (salinan di splash, dengan jet) keluar dari rasi A itu dan terbang satu kali langsung ke robot hero, atau ke Abot mini bila halaman dibuka di `/#section`, sementara luar angkasa memudar. Lalu diserahterimakan dalam satu frame; tetap hanya satu Abot yang terlihat.
    - Nama robot: **Abot**.
    - _Revisi setelah R20 (2026-10-27, permintaan user):_ dialog **bukan lagi panel HUD** melainkan **bubble chat** (sudut sangat bulat, ekor membulat yang menunjuk ke Abot), **tanpa pagination**: kalimat diketik → jeda baca → "…" → kalimat berikutnya, menutup sendiri setelah kalimat terakhir; klik Abot mempercepat. Bubble kecil Abot mini ikut bentuk yang sama. Ini menggantikan "tanpa speech bubble" di bawah.
    - Interaksi: robot = `<button>`; klik/tap/Enter membuka **panel dialog HUD** (bukan speech bubble) berisi perkenalan dari data Personal, teks diketik + kursor kedip, beberapa halaman, menutup sendiri; robot "bicara" (visor berdenyut), gestur per halaman, reaksi klik beruntun, mata ikut kursor. Reduce → robot statis, teks langsung utuh. _R19:_ halaman pertama = sapaan sesuai jam lokal perangkat (Keputusan #13).
@@ -222,7 +223,11 @@ Temuan di luar lingkup (belum diubah):
 2. **Skills** (direvisi R7): ~~marquee dua baris~~ → kembali ke **tab Hard/Soft** (`SegmentedControl`) dengan grid tile (hard) dan pill (soft) seperti sebelum Tahap 3; animasi ganti tab stagger singkat. Posisi tetap di bawah Projects. `SkillMarquee.vue` dihapus hanya setelah ditanyakan.
 3. **Nama hero**: typewriter diganti SplitText per kata dengan mask per line (lebih ringkas ~0.8s vs ~2s, konsisten dengan heading section). Kepribadian/"fun" dipindah ke robot (R3: termasuk efek ketik di panel dialog, bukan di nama).
 4. **Projects & Achievements di landing** (direvisi R4/R5, **direvisi lagi R11/R12**): ~~sticky stack/deck mengikuti scroll~~ → ~~deck kartu interaktif + panel daftar judul; Projects dilempar, Achievements dicerminkan & dibalik 3D~~ → **satu komponen showcase yang sama untuk keduanya**: panel info project/achievement **aktif** di KIRI (judul, deskripsi, Previous/Next, ringkasan data, link detail), **tumpukan gambar saja** di KANAN, tidak dicerminkan. Satu preset animasi transisi (opsi A "tirai terangkat + parallax", dipilih user) yang sadar arah, teks panel berganti tersinkron. Preset `toss`/`flip`, punggung kartu, varian `deck` kartu, dan daftar judul dihapus. Tanpa pin/scroll-hijack/sticky, tanpa counter `01 / 12` (progres = bar kecil). Tetap beda dari referensi: tumpukan kartu, bukan carousel horizontal geser. Halaman All Projects/All Achievements tetap grid + Flip. **Direvisi R17**: ~~tirai terangkat~~ → **lipatan halaman buku**. Kartu depan terangkat dari tepi bebasnya dan berputar di engsel (punggung buku), melengkung lewat strip vertikal bertingkat (`motion/pageFlip.ts`). Maju dan mundur berputar berlawanan arah. Drag kini **mengikuti arah**: tarik ke kiri = maju, ke kanan = mundur, dan halaman mengikuti jari (sebelumnya drag ke arah mana pun = maju). Projects & Achievements tetap identik. **Direvisi lagi (2026-10-27)**: ~~lipatan buku di engsel kiri~~ → **lipatan sudut**: pojok kiri bawah terangkat dan dilipat balik, garis lipat menyapu diagonal ke pojok kanan atas (mundur = kebalikannya); drag dibalik menjadi **tarik ke kanan = maju, ke kiri = mundur**, supaya lipatan mengikuti jari.
-5. **Easing**: semua entrance/interaksi memakai `brand`. Pengecualian yang disengaja: loop kontinu (napas/idle robot dan visor "bicara" `sine.inOut`), efek ketik `none` (laju karakter konstan), ~~partikel semprotan~~ (dihapus R13), **tumpahan cat R13** yang tidak di-tween (bentuk digambar dari progres scrub dengan kurva gravitasi: jatuh dipercepat `power2.in`, lelehan lebih cepat dari tepi utama), dan transisi halaman R14 yang memetakan progres scrub lewat **`power2.inOut`** per fase tutup/buka (rencana awal `brand`; kurva expo-out itu membuat layar tertutup ±35% rentang scroll, sedangkan `inOut` hanya di tengah). ~~marquee `none`~~ (marquee dihapus di R7). _Revisi 3:_ lipatan halaman R17 memakai **`power2.inOut`** saat diputar oleh tombol/keyboard (kertas berakselerasi lalu mendarat, seperti halaman sungguhan), dan progres **linear (`none`)** saat digerakkan jari; pop Abot mini R18 tetap `brand`, dua langkah (lewat 1.06 lalu kembali ke 1), tanpa ease `back`.
+5. **Easing**: semua entrance/interaksi memakai `brand`. Pengecualian yang disengaja: loop kontinu (napas/idle robot dan visor "bicara" `sine.inOut`), efek ketik `none` (laju karakter konstan), ~~partikel semprotan~~ (dihapus R13), **tumpahan cat R13** yang tidak di-tween (bentuk digambar dari progres scrub dengan kurva gravitasi: jatuh dipercepat `power2.in`, lelehan lebih cepat dari tepi utama), dan transisi halaman R14 yang memetakan progres scrub lewat **`power2.inOut`** per fase tutup/buka (rencana awal `brand`; kurva expo-out itu membuat layar tertutup ±35% rentang scroll, sedangkan `inOut` hanya di tengah). ~~marquee `none`~~ (marquee dihapus di R7). _Revisi 3:_ lipatan halaman R17 memakai **`power2.inOut`** saat diputar oleh tombol/keyboard (kertas berakselerasi lalu mendarat, seperti halaman sungguhan), dan progres **linear (`none`)** saat digerakkan jari; pop Abot mini R18 tetap `brand`, dua langkah (lewat 1.06 lalu kembali ke 1), tanpa ease `back`. _Revisi 4 (R21b):_ ~~lipatan splash `power2.inOut`, kedipan visor `set`~~ (konsep campuran diganti). Splash luar angkasa:
+   - **penerbangan Abot `power1.out`**: `brand` menempuh sepertiga jalur panjang dari luar layar di frame-frame pertama, sehingga Abot terlihat "muncul", bukan terbang;
+   - **drift bintang `none`** dan **kedip jet `sine.inOut`**: loop kontinu, seperti idle;
+   - **pudar luar angkasa**: `brand`;
+   - _revisi identitas:_ penerbangan dari rasi A memakai **`power2.inOut`** (berangkat dari melayang, sama dengan penerbangan Abot mini), menggantikan `power1.out`.
 6. **Package manager**: `node_modules` lokal dikelola pnpm; `pnpm-lock.yaml` baru belum di-commit (menunggu keputusan).
 7. **Breakpoint layout 2 kolom** (baru, R1/R4/R5; user memilih `md` bila tanpa risiko): hero, Projects, dan Achievements jadi 2 kolom mulai **`lg`** (1024px). Di 768–1023px tetap bertumpuk (robot ukuran sedang di atas teks; deck di atas baris kontrol ringkas). `md` dinilai berisiko: di 768px kolom teks hero hanya ±375px sehingga nama `text-display` (±48px di lebar itu) pecah jadi 3 baris dan hero melebihi satu layar, sedangkan kolom panel deck ±280px terlalu sempit untuk daftar judul + tombol. Mengecilkan nama khusus di `md` akan mengubah skala tipografi, jadi tidak dipilih. Kondisi motion `desktop` (≥768px) tidak berubah.
 8. **Transisi section** (baru, R6/R8, **direvisi R13/R14**): ~~Hero → About = semprotan pilok~~ → **tumpahan cat** `--primary` di `<canvas>` (mengalir dari atas dengan tepi cair bergelombang + lelehan, menutup layar, lalu surut/terkuras ke bawah memperlihatkan About), scrub tanpa pin, warna token dibaca saat runtime dan ulang saat tema berganti. ~~Batas lain: tetesan cat, sapuan roller, stensil "A", percikan (R8)~~ → **transisi "membuka halaman baru"** dengan lembar `--primary` (lipatan `--primary-strong`) dalam empat jenis yang disetujui: lipat sudut, bilah diagonal, iris dari pojok, balik halaman, satu jenis **acak per batas, tetap selama satu sesi** (Keputusan #11), lebih pendek dari Hero → About. Reduce: Hero → About divider statis, batas lain tanpa transisi. **Direvisi R16 ("tahan lalu tukar")**: section berikutnya tidak pernah terlihat sebelum layar tertutup penuh, dan section sebelumnya tidak terlihat lagi setelahnya, ke dua arah scroll. Batas bertransisi kini tinggal tiga: Hero → About (tumpahan cat), About → Projects, dan Projects → Achievements (lembar acak). Projects → Skills dan Achievements → Footer tanpa transisi (disetujui user). Caranya: section lama di-**pin tanpa spacing** selama overlay menutup, section baru di-clip tak terlihat. Tepat saat tertutup penuh keduanya ditukar. Section baru lalu **scroll alami** selama overlay membuka (implementasi R16; rencana awal mem-pin-nya, tetapi itu menggeser semua trigger di dalamnya). Panjang fase buka dibatasi supaya konten sesudahnya belum terlihat. Achievements diberi tinggi minimal satu layar (mode motion saja). Link anchor yang melintasi batas memakai **lompatan tertutup** (bukan glide) dan mendarat di scroll-margin section, dengan overlay disisihkan. Reduce: tanpa pin/overlay, **semua batas** memakai divider statis. Rincian di §6 R16. **Dicabut (2026-10-26, permintaan user setelah R16, "terlalu maksa"): semua transisi antar-section dihapus dari landing**: tumpahan cat Hero → About, lembar halaman acak, dan divider reduce. Batas section kembali biasa (tanpa pin/overlay). File transisi tidak lagi dipakai dan menunggu keputusan hapus.
@@ -1198,3 +1203,475 @@ Keluhan user: perpindahan robot ke Abot mini kadang tanpa animasi transisi. Peny
 - **`MiniBot.vue`**: titik awal **dibekukan dalam koordinat layar saat lepas landas** (salinan `position: fixed` terbang lepas dari halaman), sementara tujuan tetap diukur langsung. Kotak robot hero **dijepit ke dalam layar, di bawah navbar** (`--nav-h`), baik saat berangkat maupun saat mendarat kembali. Berbalik arah di tengah jalan dimulai dari posisi salinan saat itu. Durasi minimal 0.4 × 0.9 detik. Salinan kini `z-[55]` (di atas navbar) selama terbang; condongnya mengikuti arah.
 - **Uji** (CDP, 1280 dan 375): lompat langsung ke y = 1500 (robot hero ±1230px di atas layar) → salinan berangkat di y = 74 (desktop) / 70 (mobile), tepat di bawah navbar, lalu ke pojok (sebelumnya ±−1300, tak terlihat); jalur balik pojok → hero utuh; skenario R18 (bubble, dialog, Esc, modal, X) dan reduce tetap lolos; tanpa error console.
 
+
+---
+
+## 7. Revisi 4
+
+Satu tahap: **R21 — splash screen baru**. Dikerjakan dalam dua langkah:
+
+- **Langkah 1 (selesai 2026-10-31):** rencana ini dan pratinjau `docs/splash-variants.html`. Kode aplikasi belum diubah. **BERHENTI** sampai user memilih konsep dan menjawab pertanyaan terbuka.
+- **Langkah 2 (setelah "lanjut"):** implementasi konsep terpilih. Penutup **sama dengan §2**: `npm run lint`, `npm run types:check`, `npm run build`; cek `git diff --stat` tidak menyentuh `app/ routes/ database/ config/ .env` dan `git diff resources/css/app.css` tidak mengubah `--primary`/`--primary-foreground`; centang tahap; **JANGAN `git add`, `git commit`, atau `git push`**; ringkasan + usulan pesan commit; berhenti.
+
+Semua aturan §4–§6 tetap berlaku: data tidak berubah, `--primary`/`--primary-foreground` & Poppins dikunci, **tidak ada warna literal baru** (class token / `color-mix(in oklab, var(--…) N%, transparent)`), GSAP/Lenis hanya lewat `motion/gsap.ts`/`motion/lenis.ts`, semua animasi lewat `useMotion` (matchMedia `desktop`/`mobile`/`reduce`), easing `brand` kecuali pengecualian yang dicatat, reduce tanpa konten tertinggal di `opacity: 0`, SSR-safe.
+
+### Referensi skill: yang diambil dan yang sengaja tidak
+
+Skill dibaca dari `.agents/skills/` (gsap-timeline, gsap-frameworks, gsap-plugins, gsap-performance, impeccable `animate` lalu `critique`). Launcher `impeccable context` tidak dijalankan: launcher itu mengunduh binary engine, dan repo ini tidak punya `PRODUCT.md`/`DESIGN.md` untuk dimuat. Konteks dibaca langsung dari plan ini, `app.css`, dan komponennya.
+
+| Skill | Diambil | Sengaja tidak dipakai (alasan) |
+| ----- | ------- | ------------------------------ |
+| gsap-timeline | Satu timeline berlabel (`exit`, `reveal`, `done`), posisi lewat *position parameter* (bukan `delay` berantai), timeline hero di-nest di label (sudah begitu di `motion/intro.ts`), gerbang "siap" dengan `addPause` | `seek()`/`tweenFromTo()` untuk tombol lewati: `seek` melewati callback (`landOnHash` di bawah penutup, `done`). Lewati memakai `timeScale` sampai `exit` |
+| gsap-frameworks | Buat di `onMounted`, revert saat unmount, selector di-scope ke root | `gsap.context()` manual: semua lewat `useMotion` (`gsap.matchMedia` sudah berupa context), sesuai aturan plan |
+| gsap-plugins | `SplitText` per kata + mask lewat `motion/split.ts` untuk wordmark, `CustomEase` `brand` | **Flip** untuk serah-terima Abot (A): Flip menganimasikan transform/ukuran secara lurus, sedangkan Abot perlu busur dan harus tetap tajam, jadi pakai interpolasi sendiri seperti `MiniBot`. **DrawSVG**: cukup satu `stroke-dashoffset`, tanpa mendaftarkan plugin baru di chunk publik. **MorphSVG** (logo → Abot): Abot terdiri dari banyak bagian dan dua `clipPath`, bukan satu path. **ScrambleText**: kesan glitch/terminal bertentangan dengan keputusan R3 (tanpa gaya terminal monospace). **CustomBounce/Wiggle/elastic**: melanggar Keputusan #5. **MotionPath**: busur `sin` sederhana sudah cukup. **GSDevTools**: tidak untuk produksi |
+| gsap-performance | Gerak lewat transform/opacity. Pengukuran dilakukan **sekali** di `exit` (baca dulu, baru tulis). `will-change` hanya selama splash. Salinan Abot (A) dirender di ukuran terbesar lalu hanya **mengecil**, sehingga tetap tajam tanpa animasi `width/height` | Konsep B menganimasikan atribut `viewBox` (repaint SVG layar penuh per frame). Ini pengecualian sadar, dibatasi 0.6 detik, dan dicatat sebagai risiko |
+| impeccable animate | Portfolio = mode *Experience*: splash adalah **satu momen fokus** yang diotori, bukan fade-up generik. Tiap konsep punya *motion thesis*. Keluar lebih cepat dari masuk. Entrance fokus 0.5–0.9 detik. Tanpa bounce. Konten tetap tampil walau skrip gagal (watchdog). Hormati autoplay: splash **tanpa suara** | Saran "reduce = lebih sedikit, bukan nol": kontrak meminta splash **tidak tampil** saat reduce. Jalur reduce hero sudah menampilkan konten akhir, jadi itu yang paling lembut |
+| impeccable critique | Lensa persona (Alex tidak sabar, Jordan pengunjung pertama, Sam pembaca layar, Casey HP lambat, Riley penguji tepi) dan heuristik Nielsen #1/#3/#4/#7/#8 untuk menilai splash sekarang dan ketiga konsep | Protokol critique formal (dua sub-agent terisolasi + detector + browser + snapshot) ditujukan untuk permukaan yang sudah dirender. Diusulkan dijalankan **setelah implementasi** pada halaman asli (lihat Verifikasi) |
+
+### Benturan dengan rencana/keputusan lama & penyelesaiannya
+
+| Revisi | Bertentangan dengan | Penyelesaian |
+| ------ | ------------------- | ------------ |
+| R21 splash baru | Tahap 2: "logo scale-in, progress bar `scaleX`, keluar dengan clip-path" | Diganti seluruhnya. Semua kontrak Tahap 2 tetap (lihat "Kontrak"). |
+| B dan C tidak menutup ke robot | Keputusan #1: "Splash tetap menutup dengan `clip-path: circle()` ke titik robot" | A mempertahankannya (circle + Abot terbang ke titik itu). B/C mengganti cara keluar; bila dipilih, Keputusan #1 direvisi. |
+| A: Abot tampil sebelum hero | Keputusan #1 / R18: "selalu hanya ada satu Abot" | Serah-terima dalam satu frame. Robot hero (dan Abot mini pada `/#section`) tersembunyi sampai salinan splash mendarat, lalu salinan dilepas. |
+| A: visor berkedip menyala | Keputusan #5: semua memakai `brand` | Kedipan = tiga `set` opacity tanpa ease, pengecualian sejenis efek ketik (`none`). Dicatat di Keputusan #5 bila A dipilih. |
+| B: zoom lewat `viewBox`, garis lewat `strokeDashoffset` | §0: "GSAP tidak pernah menulis nilai warna — hanya `transform`, `opacity`, `clip-path`" | Keduanya geometri, bukan warna, jadi aturan warna tetap utuh. Daftar properti yang ditulis GSAP bertambah (`attr: viewBox`, `strokeDashoffset`); dicatat. |
+| C: lipatan sudut | R17: putaran pertama `clip-path` poligon per profil browser memicu kompilasi shader ±350–400 ms. Splash **selalu** kunjungan pertama | Clip poligon dipasang sejak frame pertama (sebelum ada gerak), sehingga kompilasi terjadi saat layar masih diam. Tetap risiko utama C. `power2.inOut` sudah pengecualian Keputusan #5 (lipatan R17). |
+| Solusi `/#section` | `landOnHash()` sengaja tidak jalan selama Lenis berhenti | Opsi baru `landOnHash({ force: true })` hanya dipanggil splash, di bawah penutup. Panggilan di `done()` tetap ada (kontrak, idempoten). |
+| Lewati dengan klik/tombol (usulan) | Belum ada; `useBacksound` mendengarkan `pointerdown`/`keydown` pertama | Disengaja: klik untuk melewati sekaligus menyalakan musik (gestur yang sama). |
+
+### Pertanyaan terbuka — dijawab (2026-11-01)
+
+1. **Konsep** → **campuran semua opsi**. Bagian yang diambil dari tiap konsep tidak disebut, jadi susunannya diusulkan di "Usulan campuran" di bawah dan **menunggu konfirmasi** sebelum implementasi.
+2. **Lewati splash** → **tidak**. Splash selalu diputar utuh; tidak ada listener klik/tombol di splash.
+3. **Non-landing** → **(a)**: Abot mengecil dan memudar di tempat bersama latar.
+4. **`inert`** → **ya**: navbar dan konten `inert` selama splash.
+5. **Wordmark** → **tidak dipakai**: splash tanpa teks. Nama aksesibel tetap lewat `aria-label="Loading portfolio"`.
+6. **Warna lembar** → **bebas**. Dipilih `--background`, karena di atas lembar `--primary` sisi kanan Abot (`fill-primary`) akan hilang. Punggung kertas memakai warna punggung kartu showcase (`color-mix(in oklab, var(--card) 90%, var(--foreground))`).
+
+Teks pertanyaan awal (arsip):
+
+1. **Konsep**: A "Abot menyala", B "Jendela visor", atau C "Lembar dilipat" (atau campuran, sebutkan bagiannya). Rekomendasi: **A** (alasan di "Kritik ketiga konsep").
+2. **Lewati splash**: klik/ketuk/tombol apa pun selama splash mempercepat sampai `exit` (×4), lalu keluar tetap dianimasikan. Rekomendasi: **ya**.
+3. **Halaman selain landing** (kunjungan pertama langsung ke All Projects/detail; di sana tidak ada robot hero maupun Abot mini). Khusus konsep A: Abot (a) mengecil dan memudar di tempat bersama latar, atau (b) terbang ke logo navbar lalu memudar di sana. Rekomendasi: **(a)**. Konsep B/C berjalan sama di semua halaman.
+4. **Konten di belakang splash**: pasang `inert` pada navbar dan konten selama splash, supaya Tab tidak memfokuskan elemen yang tertutup. Sekarang fokus bisa masuk ke balik splash. Rekomendasi: **ya** (menyentuh `AppHeaderLayout.vue`).
+5. **Wordmark**: tetap "Aufar's Portfolio" (sama dengan sekarang, statis karena splash ada di layout yang tidak menerima prop `personal`), atau tanpa teks (hanya Abot/lembar)? Rekomendasi: **tetap**.
+6. **Konsep C saja — warna lembar**: `--primary` penuh (lebih berani, tetapi menyilaukan di dark mode pada kunjungan pertama malam hari) atau `--background` dengan wordmark `--primary`.
+
+### [x] R21 — Splash screen (model akhir: R21b luar angkasa)
+
+#### Kondisi sekarang
+
+**Urutan** (`SplashScreen.vue`, satu `gsap.timeline` di `useMotion`, detik sejak splash mulai):
+
+| Detik | Yang terjadi |
+| ----- | ------------ |
+| 0.00–0.60 | Logo dalam lingkaran `surface-glass` muncul (`opacity`, `scale 0.7 → 1`). Dua glow `blur(100px)` statis di belakang. |
+| 0.15–0.75 | Judul "Aufar's Portfolio" naik + fade. |
+| 0.10–1.10 | Progress bar `scaleX 0 → 1`. Hanya waktu, tidak terkait proses apa pun. |
+| 1.20 `exit` | Logo, judul, dan bar keluar ke atas (0.35 detik, stagger 0.04). |
+| 1.30 | Titik robot diukur dari `[data-intro-target]`. `clip-path: circle(diagonal → 0)` mengecil ke titik itu selama 0.8 detik. |
+| 1.65 `reveal` | Timeline hero di-nest di sini (`motion/intro.ts`). Robot hero masih tersembunyi (`prepare()`) dan baru pop di dalam timeline hero, jadi lingkaran menutup ke titik yang **masih kosong**. |
+| 2.10 `done` | Splash dilepas (`v-if`), `overflow` dikembalikan, `lenis.start()`, `landOnHash()`, `finishSplash()`, `endSplash()`. |
+
+**Durasi**: scroll terkunci **±2.1 detik** sejak splash tampil. Splash sendiri baru tampil setelah bundle JS jalan (±1.5 detik setelah navigasi di uji lokal; sebelumnya layar kosong). Intro hero berjalan ±2.1 detik setelah `reveal`, jadi halaman baru tenang **±3.75 detik** setelah splash mulai.
+
+**Kontrak yang dipakai bagian lain** (semuanya wajib tetap utuh):
+
+1. **Satu timeline dengan hero** — `motion/intro.ts`. Splash memanggil `expectSplash()` **sinkron** di setup bila akan tampil, `registerSplash(timeline)` dengan label **`reveal`**, dan `endSplash()` saat selesai (atau langsung di `onMounted` bila tidak tampil). Hero memanggil `playHeroIntro(tl)` / `discardHeroIntro(tl)`. Timeline hero di-nest di `max(reveal, waktu splash)`, atau diputar sendiri bila splash sudah selesai. Urutan mount splash (layout) dan hero (page, menunggu font) bebas.
+2. **`useSplash.ts`** — `shouldShowSplash()`: klien saja (`window` dicek di dalam fungsi), `sessionStorage['splash-shown']`, storage error → tidak tampil, **reduce → tidak tampil**. `finishSplash()` menyimpan kunci saat selesai.
+3. **Kunci scroll** — di setup `useMotion`: `html.style.overflow = 'hidden'` + `getLenis()?.stop()`. Lenis dibuat di `onBeforeMount` layout supaya bisa dihentikan. Di `done()`: buka kunci, `lenis.start()` **sebelum** `landOnHash()` (yang menolak jalan saat Lenis berhenti).
+4. **`[data-intro-target]`** — wrapper robot di `Hero.vue`, sengaja tidak ditransform selama intro. Dibaca splash (titik lingkaran) dan `MiniBot.vue` (sumber salinan terbang + trigger "hero pergi").
+5. **`HeroBot.prepare()` / `enter(tl, 0)`** — robot hero disembunyikan lalu pop + lambaian sebagai bagian timeline hero.
+6. **`MiniBot`** — trigger hero dibuat saat mount. Toggle < 500 ms setelah dibuat → langsung di pojok (tanpa terbang), selebihnya terbang. `heroAway` menyembunyikan robot hero.
+7. **Tempat mount** — `AppHeaderLayout.vue`, jadi splash muncul di kunjungan pertama sesi ke **halaman publik mana pun** (landing, listing, detail). Di luar landing tidak ada `[data-intro-target]` (lingkaran ke tengah layar) dan tidak ada timeline hero.
+8. **A11y** — `role="status"`, `aria-label="Loading portfolio"`, `z-[9999]`. Tidak ada pengelolaan fokus.
+9. **Audio** — splash senyap. `useBacksound` mencoba autoplay saat mount dan menunggu gestur pertama (`pointerdown`/`keydown`, capture), jadi klik selama splash menyalakan musik.
+10. **SSR** — `isVisible` di server selalu `false` (markup splash tidak dirender server), semua GSAP di `onMounted`.
+
+**Masalah `/#section` — diuji ulang di situs asli** (build produksi, profil baru, `http://portfolio-new.test/#achievement`, 1280×800):
+
+- Lompatan fragmen milik browser **tetap terjadi selama splash** (±0.87 detik setelah splash tampil; `overflow: hidden` tidak mencegahnya), jadi halaman sudah di y = 3726 sebelum `exit`.
+- Saat `exit`, robot berada di y = −3390. Lingkaran berpusat di sana dengan jari-jari awal = diagonal (1509px) **tidak pernah menutupi layar**, sehingga splash **hilang mendadak** di `exit + 0.1` tanpa transisi apa pun.
+- Intro hero tetap diputar di luar layar. Penerbangan Abot ke pojok terjadi **di balik splash** (tidak terlihat), karena lompatan terjadi > 500 ms setelah `MiniBot` dibuat.
+- Waktu lompatan bergantung pada kapan dokumen selesai dimuat → tidak deterministik. Catatan R16 ("lingkaran menutup ke titik robot di luar layar") benar, dan akibatnya lebih buruk: tanpa animasi keluar sama sekali.
+
+**Kritik splash sekarang** (lensa impeccable critique):
+
+- *Spesifik untuk situs ini?* Tidak. Logo dalam lingkaran kaca + judul + progress bar bisa dipakai situs mana pun. Abot, identitas situs, baru muncul **setelah** splash.
+- *Nielsen #1 (status sistem):* progress bar palsu (1 detik, tidak terkait apa pun) memberi kesan sedang memuat sesuatu yang tidak ada.
+- *#3/#7 (kontrol, efisiensi):* tidak bisa dilewati. 2.1 detik terkunci di tiap kunjungan pertama (Alex).
+- *Sam:* `role="status"` sudah benar, tetapi Tab bisa masuk ke tautan di balik splash.
+- *Riley:* `/#section` = potongan mendadak (di atas). Kalau GSAP gagal, splash menutupi halaman selamanya (tidak ada watchdog) — melanggar prinsip "konten tetap tampil walau skrip gagal".
+
+#### Kontrak di tiap konsep (wajib utuh)
+
+| Kontrak | Cara dijaga |
+| ------- | ----------- |
+| Satu timeline dengan hero | Tetap `expectSplash` / `registerSplash` (label `reveal`) / `endSplash`. Ada label baru `done`. API `intro.ts` hanya **ditambah** (lihat Rencana teknis), tidak diubah. |
+| `useSplash.ts` sumber "sudah tampil" + reduce | Tidak diubah. `shouldShowSplash()` tetap satu-satunya penentu. Reduce → splash tidak dirender, hero memutar segmennya sendiri (perilaku sekarang). |
+| Kunci scroll + `landOnHash()` | Kunci sama. `done()` tetap memanggil `landOnHash()` setelah `lenis.start()`. Pendaratan tambahan di bawah penutup lewat opsi `force` (usulan `/#section`). |
+| `/#section` tidak menutup ke robot di luar layar | Usulan di bawah. |
+| Tanpa konten tertinggal di opacity 0 / tanpa error / SSR-safe | Watchdog `done()` paksa setelah 4 detik. Splash tetap `v-if` di klien. Tidak ada `window`/`document` di level modul (registri target di `intro.ts` hanya diisi dari `onMounted`). |
+| Token/color-mix, Poppins, `brand`, `useMotion` + matchMedia | Semua konsep di pratinjau hanya memakai token. Pengecualian easing dicatat per konsep. |
+
+#### Usulan solusi `/#section` (berlaku untuk ketiga konsep)
+
+1. **Mendarat dengan sengaja di bawah penutup.** Di `exit − 0.05` (layar masih tertutup penuh) splash memanggil `landOnHash({ force: true })`: `lenis.resize()` + `lenis.scrollTo(el, { immediate: true, force: true })` + `ScrollTrigger.update()`, meski Lenis sedang berhenti. Posisi akhir jadi deterministik, tidak lagi bergantung pada lompatan fragmen browser yang waktunya acak. Lompatan browser itu sendiri tetap tak terlihat (terjadi di balik splash yang opak).
+2. **Target keluar dipilih dari keadaan setelah mendarat.** Titik robot hanya dipakai bila `[data-intro-target]` ≥ 50% di dalam layar. Kalau tidak: A → kotak **Abot mini di pojok** (Abot terbang ke tempat yang memang akan ia tempati); lingkaran (cadangan) → tengah layar. B dan C tidak butuh target.
+3. **Abot mini langsung di pojok.** `intro.ts` mengekspor `isIntroCovering()`. `MiniBot` memakai `fly(…, now = true)` bila trigger berganti selama splash menutupi layar, jadi tidak ada penerbangan tersembunyi. Di A, Abot mini tetap tersembunyi sampai salinan splash mendarat (serah-terima).
+4. **Timeline hero** tetap di-nest (kontrak). Di luar layar ia selesai sendiri. Pop robot dilewati karena robot hero tersembunyi selama `heroAway`.
+
+Hasilnya, ketiga konsep keluar ke section yang dituju dengan animasi utuh; splash "sekarang" di pratinjau (centang "Buka via /#about") menunjukkan perilaku lama sebagai pembanding.
+
+#### Konsep A — "Abot menyala" (karakter) · terkunci **1.55 detik**
+
+*Motion thesis:* pengunjung pertama kali bertemu Abot saat ia **menyala**, lalu Abot sendiri berjalan ke tempatnya. Splash bukan lapisan terpisah, melainkan kedatangan robot yang sama yang tinggal di hero (kontinuitas, bukan dekorasi).
+
+| Detik | Yang terjadi |
+| ----- | ------------ |
+| 0.00–0.45 | Abot "mati" muncul di tengah layar: `autoAlpha`, badan naik 14 unit, bayangan melebar. Visor redup (lapisan `fill-background` 78% di atas visor), lampu sabuk padam (lapisan `fill-card`). |
+| 0.20–0.70 | Wordmark "Aufar's Portfolio" naik per kata (mask). |
+| 0.25–0.69 | Tiga lampu sabuk menyala berurutan (stagger 0.14), sebagai indikator status. Di aplikasi, lampu ketiga **menunggu "siap"** (font siap + timeline hero terdaftar, atau bukan landing), maks +0.4 detik, lewat `addPause`. |
+| 0.55–1.05 | Halo antena berdenyut sekali (`scale 1 → 2.4`, memudar). |
+| 0.58–0.68 | Visor berkedip menyala: opacity lapisan redup 0.2 → 0.6 → 0 (tiga `set`, tanpa ease). |
+| 0.70–0.92 | Mata terbuka (`scaleY 0.12 → 1`). |
+| 0.90 | (`/#section`) mendarat di bawah penutup. |
+| 0.95 `exit` | Wordmark keluar (0.2). Abot terbang melengkung ke kotak robot hero (0.6, busur `sin` 60px, condong maks −6°, `brand`). Bersamaan, latar `circle()` mengecil ke titik yang sama (0.6): halaman terbuka dari tepi dan menyempit ke tempat Abot mendarat. |
+| 1.05 `reveal` | Timeline hero di-nest: teks masuk saat Abot masih terbang. |
+| 1.55 `done` | Abot mendarat. Robot hero tampil di frame yang sama, salinan dilepas, lalu lambaian (tanpa pop kedua). Kunci dibuka, `landOnHash()`, `finishSplash()`, `endSplash()`. |
+
+- **Ke hero:** halaman tenang ±3.1 detik setelah splash mulai (sekarang ±3.75).
+- **Mobile:** sama. Abot tengah setinggi 150px (dirender di ukuran itu lalu mengecil ke 112px robot hero mobile). Penerbangannya pendek ke atas, karena di mobile robot ada di atas teks.
+- **`/#section`:** Abot terbang ke pojok, ke tempat Abot mini, dan Abot mini mengambil alih.
+- **Non-landing:** pertanyaan #3.
+- **Suara:** tidak ada (autoplay diblokir sebelum gestur). Bunyi "booting" sengaja tidak direncanakan.
+- **Risiko:**
+  - **Dua Abot sekaligus** → serah-terima dalam satu callback. Robot hero `opacity: 0` sampai saat itu (`prepare()` versi tanpa `scale`).
+  - **Kotak target bergeser setelah diukur** (font masuk mengubah tinggi teks; di mobile robot ikut berpindah karena hero `content-center`) → target diukur di `exit` **setelah** gerbang "siap". Parallax desktop di y = 0 bernilai nol.
+  - **Ketajaman** → salinan dirender di `max(ukuran tengah, ukuran target)` sehingga hanya mengecil.
+  - **"Mati" di dark mode** → lapisan memakai `fill-background` (gelap di dark, pucat di light). Keduanya terbaca padam; diperiksa di pratinjau.
+  - **Kompleksitas tertinggi** dari ketiga konsep, karena menyentuh `HeroBot`, `Hero`, dan `MiniBot`.
+
+#### Konsep B — "Jendela visor" (grafis/sinematik) · terkunci **1.6 detik**
+
+*Motion thesis:* A digambar sebagai garis lalu terisi, dan pengunjung **masuk ke situs lewat visor Abot**. Satu gerak kamera menggantikan wipe.
+
+| Detik | Yang terjadi |
+| ----- | ------------ |
+| 0.00–0.55 | Garis siluet A (`A_SILHOUETTE`) tergambar, `strokeDashoffset` panjang → 0 (`stroke-primary`). |
+| 0.30–0.75 | Isi naik dari bawah (rect `clipPath`, atribut `y/height`): sisi kiri `fill-card`, sisi kanan `fill-primary`, sabuk, lengan, visor. |
+| 0.35–0.85 | Wordmark per kata. |
+| 0.62–0.82 | Mata menyala (`scaleY`). |
+| 0.85 | (`/#section`) mendarat. |
+| 0.90 `exit` | Wordmark keluar (0.2), mata terpejam (0.1). |
+| 1.00 | Kaca visor bening (`opacity` 0.15): situs terlihat lewat lubang visor (latar = path `evenodd` dengan lubang kapsul). |
+| 1.00–1.60 | Kamera masuk menembus visor: `viewBox` diperkecil dengan skala **eksponensial** dari progres `brand` (zoom terasa merata), sampai kapsul menutupi layar. |
+| 1.05 `reveal` | Hero di-nest. |
+| 1.60 `done` | Splash dilepas. |
+
+- **Ke hero:** halaman tenang ±3.1 detik.
+- **Mobile:** sama. Di potret, faktor zoom lebih besar (kapsul harus menutupi tinggi layar), tetapi biaya per frame sama.
+- **`/#section`, non-landing:** tidak bergantung robot, jadi otomatis benar (section tujuan terlihat lewat visor).
+- **Risiko:**
+  - **Repaint SVG layar penuh tiap frame selama 0.6 detik** (`viewBox`). Transform `scale` 40× akan blur/pecah, jadi tidak dipakai. Paling berat untuk HP lambat (Casey); perlu diukur di perangkat nyata.
+  - **"Mata terpejam lalu kaca hilang"** bisa terbaca seperti Abot mati/pingsan. Alternatifnya mata bergeser membuka seperti pintu; dinilai di pratinjau.
+  - **Kosakata gerak baru** (zoom kamera) yang tidak dipakai di bagian situs lain.
+  - **Satu `<svg>` 100vw×100vh** di atas halaman; `fill-rule: evenodd` dengan path raksasa (±10⁵ unit) aman di Chrome/Firefox, perlu dicek di Safari.
+
+#### Konsep C — "Lembar dilipat" (tenang/singkat) · terkunci **1.3 detik**
+
+*Motion thesis:* situs dibuka seperti membalik halaman pertama, dengan **gerak yang sama** dengan pergantian kartu Projects & Achievements (lipatan sudut kiri bawah → kanan atas). Splash memperkenalkan bahasa gerak situs.
+
+| Detik | Yang terjadi |
+| ----- | ------------ |
+| 0.00 | Lembar `--primary` penuh (pertanyaan #6), clip poligon sudah dipasang (pemanasan GPU). |
+| 0.05–0.71 | "Aufar's / Portfolio" + nama kecil naik per kata (stagger 0.08, `text-primary-foreground`). |
+| 0.60 | (`/#section`) mendarat. |
+| 0.65 `exit` | Teks keluar (0.2). |
+| 0.70–1.30 | Lipatan dari pojok kiri bawah ke kanan atas (`power2.inOut`, sama dengan putaran kartu oleh tombol): sisa lembar di-clip, flap = pantulan bagian terlipat (`color-mix(--primary 72%, --primary-foreground)`), bayangan flap `color-mix(--foreground 22%, transparent)`. Semua warna datar (pelajaran R17). |
+| 0.85 `reveal` | Hero di-nest. |
+| 1.30 `done` | Splash dilepas. |
+
+- **Ke hero:** halaman tenang ±2.9 detik.
+- **Mobile:** sama; diagonal lebih pendek, jadi lipatan sedikit lebih lambat dalam piksel.
+- **`/#section`, non-landing:** otomatis benar.
+- **Risiko:**
+  - **Kompilasi shader `clip-path` poligon (R17) di kunjungan pertama** → dipicu di frame pertama (layar diam). Kalau tetap tersendat di perangkat nyata, jedanya pindah ke awal teks; perlu diukur.
+  - **Paling tidak spesifik dari sisi karakter** (tanpa Abot), meski spesifik dari sisi bahasa gerak situs.
+  - **Biru penuh di dark mode** bisa menyilaukan (pertanyaan #6).
+  - **Geometri lipatan** perlu diekstrak dari `motion/pageFlip.ts` menjadi fungsi murni yang dipakai bersama → menyentuh modul R17; showcase harus diuji ulang.
+
+#### Kritik ketiga konsep (lensa impeccable critique)
+
+| | A "Abot menyala" | B "Jendela visor" | C "Lembar dilipat" |
+| - | ---------------- | ----------------- | ------------------ |
+| Spesifik untuk situs ini | Sangat (maskot + kontinuitas ke hero/pojok) | Tinggi (bentuk A/visor Abot) | Sedang (bahasa gerak kartu situs) |
+| #1 Status | Lampu sabuk = status nyata (lampu ketiga menunggu "siap") | Garis → isi = progres visual, tidak terkait proses | Tidak ada indikator; dibenarkan oleh durasi 1.3 detik |
+| #3/#7 Kontrol (Alex) | 1.55 detik + lewati (pertanyaan #2) | 1.6 detik + lewati | 1.3 detik + lewati |
+| #4 Konsistensi | Memakai ulang terbang Abot (R18) | Gerak baru (zoom kamera) | Memakai ulang lipatan (R17) |
+| Jordan (pertama kali) | Puncak emosi: "kenalan" dengan Abot sebelum ia menyapa di hero | Sinematik, tetapi Abot terasa seperti logo, bukan karakter | Rapi dan netral |
+| Casey (HP lambat) | Ringan (transform + satu `circle()`) | Terberat (repaint `viewBox` layar penuh) | Sedang (kompilasi shader sekali) |
+| Riley (tepi) | Paling banyak kasus (`/#section`, non-landing, serah-terima) | Paling sedikit kasus | Sedikit kasus |
+| Biaya implementasi | Tinggi | Sedang | Sedang |
+
+**Rekomendasi: A.** Hanya konsep ini yang membuat splash bagian dari cerita situs: Abot menyala, lalu Abot yang sama sudah menunggu di hero atau di pojok. Ia juga memberi status yang jujur, sebagai ganti progress bar palsu. Masalah `/#section` pun selesai secara alami, karena Abot mendarat di tempat yang memang akan ia tempati. **C** cadangan bila ingin yang paling singkat dan sederhana. **B** paling sinematik, tetapi paling berat di HP dan menambah kosakata gerak baru.
+
+#### Usulan campuran (dari jawaban 2026-11-01) · terkunci **1.5 detik** — menunggu konfirmasi
+
+User memilih "campuran semua opsi". Usulan: tiap konsep menyumbang bagian terkuatnya, dalam satu alur tanpa teks. Pratinjau di `docs/splash-variants.html` (paling atas, "Campuran").
+
+- **Dari B**: garis A tergambar, lalu isi naik dari bawah.
+- **Dari A**: Abot yang masih padam menyala (lampu sabuk = status, visor berkedip, mata terbuka), lalu terbang ke tempatnya dan diserahterimakan ke robot hero / Abot mini.
+- **Dari C**: latar splash berupa lembar yang dilipat dari pojok kiri bawah ke kanan atas (menggantikan `circle()`).
+- **Tidak diambil**: zoom visor B (Abot tidak bisa sekaligus menjadi jendela dan terbang ke hero), wordmark (jawaban #5), lewati (jawaban #2), dan lembar `--primary` C (jawaban #6).
+
+| Detik | Yang terjadi |
+| ----- | ------------ |
+| 0.00 | Lembar `--background` penuh, clip poligon sudah dipasang (pemanasan GPU, pelajaran R17). Abot belum terlihat. |
+| 0.00–0.45 | (B) Garis siluet A tergambar (`strokeDashoffset`, `stroke-primary`). |
+| 0.25–0.65 | (B) Isi Abot naik dari bawah (rect `clipPath`), masih **padam**: visor redup, lampu sabuk mati. Bayangan lantai melebar. |
+| 0.60–0.80 | Garis memudar, sehingga Abot yang mendarat identik dengan robot hero. |
+| 0.45–0.83 | (A) Tiga lampu sabuk menyala berurutan (stagger 0.12). Di aplikasi, lampu ketiga menunggu "siap" (font + timeline hero terdaftar), maks +0.4 detik, lewat `addPause`. |
+| 0.60–1.10 | (A) Halo antena berdenyut sekali. |
+| 0.62–0.70 | (A) Visor berkedip menyala (tiga `set`, tanpa ease). |
+| 0.70–0.88 | (A) Mata terbuka. |
+| 0.85 | (`/#section`) mendarat di bawah penutup (`landOnHash({ force: true })`). |
+| 0.90 `exit` | (C) Lembar dilipat dari pojok kiri bawah ke kanan atas (0.6, `power2.inOut`; flap = punggung kertas, bayangan flap). Bersamaan, (A) Abot terbang melengkung ke kotak robot hero (0.6, `brand`, busur 60px, condong maks −6°). Di `/#section` ke kotak Abot mini; di non-landing mengecil + memudar di tempat (jawaban #3). |
+| 1.00 `reveal` | Timeline hero di-nest. |
+| 1.50 `done` | Serah-terima dalam satu frame (robot hero / Abot mini tampil, salinan dilepas, lalu melambai). Kunci dibuka, `inert` dilepas, `landOnHash()`, `finishSplash()`, `endSplash()`. |
+
+- **Ke hero**: halaman tenang ±3.1 detik setelah splash mulai (sekarang ±3.75).
+- **Mobile**: sama. Abot tengah 150px dan hanya mengecil ke 112px; terbang pendek ke atas. Lipatan dihitung dari diagonal layar.
+- **Easing**:
+  - `brand` untuk semuanya;
+  - `power2.inOut` untuk lipatan (pengecualian Keputusan #5 yang sudah ada sejak R17);
+  - kedipan visor berupa `set` (pengecualian baru, sejenis efek ketik);
+  - progres garis `brand`.
+- **Risiko**: gabungan risiko A dan C.
+  - **Serah-terima** dua Abot → satu callback.
+  - **Target bergeser** → diukur di `exit` setelah gerbang "siap".
+  - **Kompilasi shader poligon di kunjungan pertama** → clip dipasang sejak frame 0, diukur di profil baru.
+  - **Light mode**: lembar dan halaman sama-sama `--background`, jadi lipatan terbaca dari flap dan bayangannya. Di situs asli latar halaman punya glow, grid titik, dan sparks, sehingga kontrasnya lebih jelas daripada di pratinjau.
+- **File yang akan disentuh**:
+  - `SplashScreen.vue`, `motion/intro.ts`, `motion/lenis.ts`, `MiniBot.vue`, `AppHeaderLayout.vue` (`inert`);
+  - `AbotFigure.vue` (prop `powered` untuk lapisan padam);
+  - `HeroBot.vue`, `Hero.vue` (serah-terima);
+  - `motion/pageFlip.ts` (geometri lipatan diekstrak ke fungsi murni yang dipakai bersama);
+  - `docs/animation-plan.md`.
+  - Siluet untuk garis sudah ada di `abotShape.ts` (`A_SILHOUETTE`), jadi file itu tidak perlu diubah.
+- **Verifikasi**: daftar "Verifikasi" di bawah, dengan dua perubahan: uji "Lewati" dihapus, dan `inert` wajib diuji. Ditambah satu uji: showcase Projects & Achievements tetap benar setelah `pageFlip.ts` diekstrak (Next/Prev, drag, frame lipatan).
+- **Keputusan yang direvisi bila disetujui**:
+  - **#1**: splash tidak lagi menutup dengan `circle()`; Abot sendiri yang terbang ke titik robot;
+  - **#5**: kedipan visor sebagai `set`.
+
+**Disetujui user ("lanjut", 2026-11-01).** Keputusan #1 dan #5 sudah direvisi.
+
+Catatan hasil (implementasi selesai; **uji runtime tertunda**, lihat di bawah):
+
+- **`components/ui/landing-page/SplashScreen.vue`** (ditulis ulang). Satu timeline di `useMotion`, berlabel `exit` 0.90 / `reveal` 1.00 / `done` 1.50:
+  - garis A (`strokeDashoffset`) dan isi naik (`attr` pada rect `clipPath`);
+  - boot: lampu sabuk 1–2, lalu `addPause` 0.69 yang menunggu font + timeline hero (maks 0.4 detik), lalu lampu 3; halo; visor tiga `set`; mata;
+  - `landOnHash({ force: true })` di 0.85;
+  - di `exit`: target dipilih lewat `introLanding()`, lembar dilipat (`foldShapes`, `power2.inOut`), dan Abot terbang (busur 60px, `brand`; tanpa target, mengecil dan memudar di tempat).
+
+  Lainnya:
+  - salinan Abot dirender di ukuran terbesar lalu hanya mengecil;
+  - clip poligon dipasang sejak frame pertama;
+  - semua elemen sejajar splash di dalam shell (skip link, sparks, navbar, `main`, footer) diberi `inert` selama splash. Ini dilakukan dari splash sendiri, jadi **`AppHeaderLayout.vue` tidak perlu diubah** (menyimpang dari rencana; hasilnya sama dan lebih sedikit file);
+  - watchdog 4 detik (memutus hero dari splash, lalu membuka halaman);
+  - pergantian breakpoint atau reduce di tengah splash langsung membuka halaman;
+  - setelah splash selesai, setup tidak dijalankan lagi. Ini memperbaiki bug lama: dulu melintasi 768px setelah splash selesai akan mengunci scroll lagi ±2 detik.
+- **`motion/intro.ts`**: ditambah `isSplashExpected`, `isIntroCovering`, `setIntroLanding`/`introLanding` (registri `hero`/`corner`), `isIntroReady`, `abandonSplash`, dan `endSplash(landedOn)`. `endSplash` memanggil `arrive(seen)` di semua landing (yang didarati melambai, yang lain hanya berhenti menunggu). API lama tidak berubah.
+- **`motion/lenis.ts`**: `landOnHash({ force })`.
+- **`motion/pageFlip.ts`**: geometri lipatan diekstrak ke `foldShapes(width, height, progress)` + `polygon` yang diekspor. `createPageFlip` kini memakainya (perilaku kartu tidak berubah).
+- **`components/site/AbotFigure.vue`**: prop `boot` (garis, rect `rise`, lapisan visor padam, tiga lampu sabuk padam), diekspos lewat `defineExpose`. Pemakai lain tidak berubah (default `false`).
+- **`components/site/HeroBot.vue`**:
+  - `prepare(handOver)` hanya `opacity: 0` bila splash menyerahkan robot;
+  - `enter(…, handOver)` melewati pop;
+  - `arrive(seen)` baru.
+- **`components/ui/landing-page/Hero.vue`**: mendaftarkan landing `hero` (`active` = tidak sedang `heroAway`) dan meneruskan `handOver`.
+- **`components/site/MiniBot.vue`**:
+  - mendaftarkan landing `corner` (`active` = di pojok dan tidak minggir karena footer);
+  - trigger hero memakai `now` juga saat `isIntroCovering()`;
+  - bila ditempatkan di bawah splash, Abot mini tetap tersembunyi (`awaitingIntro`) sampai `arrive`, lalu mendarat dengan squash + lambaian.
+- **Di luar rencana — `eslint.config.js`**: `.agents/**` ditambahkan ke `ignores`.
+  - Alasannya: folder skill yang baru dipasang ikut di-lint, dan `npm run lint` (`eslint . --fix`) **sempat mengubah 5 file skill** `impeccable` (`scripts/live-browser*.js`, `modern-screenshot.umd.js`) dan gagal dengan 94 error di sana.
+  - Kelima file **dipulihkan** dari sumber skill (`pbakaus/impeccable`, versi 0.1.18 sama dengan `VERSION` lokal). Pemulihan diverifikasi: `eslint --fix` pada file unduhan menghasilkan isi yang identik dengan file yang sempat terubah (selain akhir baris CRLF yang disisipkan ESLint), jadi file unduhan = file asli.
+- **Gate**: `npm run lint` bersih (tanpa menyentuh `.agents/`), `npm run types:check` lolos, `npm run build` lolos.
+  - Error `types:check` di `resources/js/routes/storage/index.ts` (file Wayfinder hasil generate, di-ignore git) hilang setelah build membuat ulang file itu.
+  - `git diff` tidak menyentuh `app/ routes/ database/ config/ .env`; `app.css` tidak berubah.
+- **Uji runtime: belum bisa dijalankan.**
+  - Web server Laragon mati (`portfolio-new.test` menolak koneksi).
+  - `php artisan serve` sementara (port 8123, sudah dimatikan) membalas 500, karena MySQL yang berjalan di port 3306 menolak kredensial aplikasi (`Access denied for user 'root'@'localhost'`). Kemungkinan itu instance MySQL lain, bukan milik Laragon.
+  - Seluruh daftar "Verifikasi" di atas dijalankan setelah Laragon (web + MySQL) menyala lagi. **R21 belum dicentang** sampai itu lolos.
+
+#### Rencana teknis (umum, semua konsep)
+
+- **`motion/intro.ts`** (ditambah, API lama tidak berubah):
+  - label `done` dibaca dari timeline splash;
+  - `isIntroCovering()` = splash terdaftar dan belum melewati `exit`;
+  - untuk A, registri target: `setIntroTarget(kind, el)` diisi `Hero`/`MiniBot` di `onMounted`, dan `introTarget()` memilih robot hero atau pojok setelah pendaratan.
+
+  Semua state tetap variabel modul tanpa akses `window`.
+- **`motion/lenis.ts`**: `landOnHash({ force }: { force?: boolean } = {})`. Dengan `force` ia jalan walau Lenis berhenti; tanpa opsi perilakunya sama seperti sekarang.
+- **`SplashScreen.vue`** ditulis ulang:
+  - `isVisible = ref(shouldShowSplash())`, dan `expectSplash()` sinkron saat tampil;
+  - kunci scroll di setup `useMotion`, dengan cabang `desktop`/`mobile` (ukuran) dan `reduce` (tidak terjadi karena `v-if`, tetapi bila reduce dinyalakan di tengah splash, `done()` dipanggil langsung);
+  - timeline berlabel `exit`/`reveal`/`done`;
+  - `landOnHash({ force: true })` di `exit − 0.05`;
+  - watchdog `setTimeout(done, 4000)` yang dibatalkan di `done()`;
+  - lewati (bila disetujui): `pointerdown`/`keydown` → `timeline.timeScale(4)` sampai `exit`;
+  - `role="status"` dan `aria-label` tetap.
+- **`MiniBot.vue`**: `now = created < 500 ms || isIntroCovering()`.
+- **`AppHeaderLayout.vue`** (bila pertanyaan #4 disetujui): `inert` di navbar/konten selama splash.
+- **`useSplash.ts`**: tidak berubah.
+
+Rencana per konsep:
+
+- **A**:
+  - Splash merender `AbotFigure` (detail `full`) di lapisan sendiri, ditambah lapisan "padam" (visor + tiga lampu sabuk) di slot/prop baru `AbotFigure` (`powered?: boolean`, default `true`, sehingga pemakai lain tidak berubah).
+  - Serah-terima: `HeroBot.prepare({ handedOver })` hanya `opacity: 0`, dan `enter()` melewati pop lalu hanya melambai setelah `done`. `Hero.vue` meneruskan flag dari `intro.ts`.
+  - Interpolasi terbang memakai pola `MiniBot.drawFlight` (kotak awal dibekukan, target diukur sekali di `exit`).
+- **B**: semua di `SplashScreen.vue`. Konstanta kapsul visor sebagai path diekspor dari `abotShape.ts` (`A_VISOR_PATH`), supaya geometri tetap satu sumber.
+- **C**: geometri lipatan diekstrak dari `motion/pageFlip.ts` ke fungsi murni (`foldPolygons(p, width, height)`), dipakai `pageFlip.ts` dan splash.
+
+File yang akan disentuh:
+
+- **Semua konsep**: `components/ui/landing-page/SplashScreen.vue`, `motion/intro.ts`, `motion/lenis.ts`, `components/site/MiniBot.vue`, `layouts/app/AppHeaderLayout.vue` (bila #4), `docs/animation-plan.md`.
+- **Tambahan A**: `components/site/AbotFigure.vue`, `components/site/HeroBot.vue`, `components/ui/landing-page/Hero.vue`.
+- **Tambahan B**: `components/site/abotShape.ts`.
+- **Tambahan C**: `motion/pageFlip.ts`.
+- **Tidak disentuh**: `useSplash.ts`, `app.css`, dan `app/ routes/ database/ config/ .env`.
+
+#### Verifikasi
+
+- **Gate wajib**: `npm run lint`, `npm run types:check`, `npm run build`; diff check §2.
+- **Uji CDP di build** (profil baru = kunjungan pertama; 1280 light/dark, 768, 375 mobile light/dark):
+  - **Waktu**: splash tampil → kunci dibuka ≤ 1.6 detik (diukur di halaman). Timeline hero mulai tepat di `reveal` (selisih 0).
+  - **Serah-terima A**: kotak salinan saat mendarat = kotak robot hero (< 1px), dan tidak ada frame dengan dua Abot terlihat.
+  - **`/#project`, `/#achievement`** (desktop & mobile): mendarat 94–98px, tidak ada frame hero yang terlihat, ada animasi keluar.
+    - A: Abot mendarat di pojok dan Abot mini mengambil alih tanpa terbang kedua.
+    - Navigasi Inertia ke `/#achievement` dari halaman lain tetap seperti sekarang.
+  - **Kunjungan kedua di sesi yang sama**: tanpa splash, hero memutar sendiri.
+  - **Reduce**: tanpa splash, tanpa elemen di opacity 0.
+  - **Non-landing** (All Projects, detail): splash keluar dengan benar, tanpa error.
+  - **Lewati** (bila disetujui): klik di detik 0.3 → `exit` dalam ±0.2 detik, musik menyala.
+  - **Watchdog**: GSAP dilumpuhkan → halaman terbuka setelah 4 detik.
+  - **Tab tersembunyi di tengah splash** → selesai dengan benar saat kembali.
+  - **`inert`** (bila #4): Tab tidak masuk ke balik splash.
+  - **Konsol & SSR**: tanpa error console; `curl` HTML tidak memuat markup splash.
+- **Performa**: frame selama splash di CPU normal dan throttle 4×, dibandingkan dengan splash sekarang. B: waktu paint per frame zoom. C: jeda pertama di profil baru.
+- **Setelah implementasi**: jalankan `impeccable critique` formal (dua sub-agent terisolasi + detector + browser) pada landing.
+
+#### Risiko umum
+
+- **Splash hanya tampil sekali per sesi** → sulit dilihat ulang saat review. Uji memakai profil baru / hapus `sessionStorage['splash-shown']`.
+- **Ukuran target berubah setelah `exit`** (gambar/font terlambat) → pengukuran sekali di `exit` setelah gerbang "siap"; selisih kecil masih mungkin di jaringan lambat.
+- **`lagSmoothing(0)` (Lenis)**: tab yang disembunyikan di tengah splash akan melompat ke akhir saat kembali. Ini diterima: `done()` tetap terpanggil lewat callback timeline, dan watchdog sebagai cadangan.
+- **Splash tampil ±1.5 detik setelah navigasi** (menunggu bundle JS); sebelum itu layar kosong. Di luar lingkup R21, karena terkait SSR yang tidak aktif (temuan Tahap 8).
+
+### [x] R21b — Splash "luar angkasa" (revisi user, 2026-11-01)
+
+Permintaan user setelah implementasi campuran: "ganti model splashnya, mending kayak di space gitu terus ada abot terbang dan langsung ke tempat di hero section". Ditanyakan dulu (AskUserQuestion), jawabannya:
+- latar **selalu gelap** (juga di light mode);
+- luar angkasa **memudar** saat Abot mendarat;
+- Abot **pakai jet**.
+
+Jawaban lama tetap berlaku: tanpa lewati, tanpa wordmark, konten `inert`, non-landing tanpa tempat mendarat, reduce tanpa splash.
+
+**Alur** (`SplashScreen.vue`; detik timeline, tanpa jeda gerbang):
+
+| Detik | Yang terjadi |
+| ----- | ------------ |
+| 0.00 | Lapisan luar angkasa diberi class `dark`, sehingga token dark berlaku di subtree itu, tanpa warna literal. Isinya `bg-background`, dua nebula (`bg-primary/25`, `bg-brand-red/15`, blur), dan tiga lapisan bintang SVG. Posisi bintang dari `random` seeded (`motion/canvas.ts`; berkas itu kembali terpakai); sebagian kecil bintang `fill-brand-red`/`fill-primary-strong`, sisanya `fill-foreground`. Luar angkasa fade-in 0.25 detik (supaya halaman terang tidak "berkedip" ke malam), bintang 0.3 detik. Drift tiap lapisan: scale 1.06/1.12/1.2 + `y`, `none`, 2 detik, berjalan terus walau timeline dijeda. |
+| 0.25 | (`/#section`) `landOnHash({ force: true })` di bawah penutup. |
+| 0.30 | Gerbang (`addPause`): font siap + timeline hero terdaftar **dan** 3 frame lancar berturut-turut (≤ 40 ms), maks 0.6 detik. |
+| 0.31–1.41 | `introLanding()` memilih target, lalu Abot terbang **satu kali** dari luar layar kiri bawah:<br>• lintasan Bezier kuadratik melengkung ke atas, target diukur **tiap frame**;<br>• `power1.out`, skala 35% → ukuran target, condong 18° → −6° → 0, sedikit bergoyang;<br>• jet berkedip; di 15% terakhir jet padam dan bayangan lantai muncul. |
+| 0.85 `exit` | Luar angkasa memudar (0.5 detik, `brand`). |
+| 0.95 `reveal` | Timeline hero di-nest. |
+| 1.41 `done` | Serah-terima satu frame (`endSplash(landedOn)` → robot hero / Abot mini `arrive(true)`, melambai). Kunci dibuka, `inert` dilepas, `landOnHash()`, `finishSplash()`. |
+
+- **Mobile**: alur yang sama.
+- **`/#section`**: target = Abot mini di pojok.
+- **Non-landing**: Abot melintas dan keluar di kanan atas.
+
+**Catatan hasil**:
+
+- **`components/ui/landing-page/SplashScreen.vue`** ditulis ulang (luar angkasa + penerbangan). Kontrak R21 tetap: `expectSplash`/`registerSplash` (`exit`/`reveal`/`done`), `shouldShowSplash`, `role="status"`, watchdog 4 detik, `abandonSplash`, guard `started`/`finished`, `inert`, kunci scroll.
+  - Tambahan setelah uji: selama splash `gsap.ticker.lagSmoothing(500, 33)`, dikembalikan ke `0` (Lenis) di `done()`.
+  - Alasannya: uji pertama hanya merender 26 frame dalam 1.7 detik (thread utama sibuk memuat halaman), dan dengan `lagSmoothing(0)` timeline melompat, sehingga separuh awal penerbangan hilang. Kini frame panjang membuat splash melambat, bukan melompat.
+  - Di bagian yang sama, gerbang 3 frame lancar dan easing `power1.out` ditambahkan.
+- **`components/site/AbotFigure.vue`**: prop `boot` R21 dibuang (berkas dikembalikan ke HEAD), diganti prop `jet` (default `false`). Isinya dua nyala di bawah telapak, `fill-brand-red` + inti `fill-primary-strong`, di belakang telapak, diekspos sebagai `jets`.
+- **`motion/pageFlip.ts`**: dikembalikan ke HEAD (`foldShapes` tidak dipakai lagi); modul R17 tidak tersentuh.
+- **Tetap dari R21**: `motion/intro.ts`, `motion/lenis.ts`, `HeroBot.vue`, `Hero.vue`, `MiniBot.vue`, `eslint.config.js`.
+- **`docs/splash-variants.html`**: konsep "Luar angkasa — dipakai" paling atas; "Campuran" ditandai diganti.
+- **Gate**: `npm run lint` (tanpa menyentuh `.agents/`), `npm run types:check`, `npm run build` lolos. `git diff` tidak menyentuh `app/ routes/ database/ config/ .env`; `app.css` tidak berubah; `pageFlip.ts` = HEAD.
+- **Uji di build** (`http://portfolio-new.test`, Chromium headless, profil baru = kunjungan pertama; log per frame + screencast):
+  - **Serah-terima**:
+    - landing 1280 dark & light: frame terakhir salinan = kotak robot hero (844, 272, 311×288), frame berikutnya robot hero `opacity 1` dan splash hilang;
+    - 375 mobile dark: (127, 113, 121×112).
+  - **Light mode**: latar luar angkasa `rgb(11 14 19)` (= `--background` dark) dan bintang terang, sementara halaman tetap light.
+  - **`/#achievement` 1280 light dan `/#project` 375 mobile**: mendarat y = 3726 / 2520, Abot ke pojok, Abot mini tampil setelahnya, tanpa terbang kedua.
+    - Di run desktop, frame terakhir yang terekam masih ±27px dari pojok, karena headless hanya merender 15 frame. Ini soal sampling frame; logikanya sama dengan landing yang tepat.
+  - **Kasus lain**:
+    - All Projects: Abot melintas keluar;
+    - reduce: tanpa splash;
+    - kunjungan kedua di sesi yang sama: tanpa splash, robot hero muncul seperti biasa;
+    - `main` `inert` selama splash, lepas sesudahnya;
+    - tidak ada elemen hero di opacity 0;
+    - tanpa error console.
+  - **Durasi terkunci di headless**: 1.74–2.34 detik. Nominal 1.41 detik + jeda gerbang (maks 0.6) + perlambatan lag-smoothing selama halaman masih dimuat. Di perangkat dengan GPU dan thread yang lebih senggang mestinya mendekati nominal; **perlu dicek di HP sungguhan**. Batas atas tetap terjaga oleh watchdog 4 detik.
+- **Belum diuji**: watchdog (GSAP dilumpuhkan) dan tab disembunyikan di tengah splash; logikanya tidak berubah dari R21.
+
+**Revisi durasi (2026-11-01, permintaan user: "durasinya lebih lama lagi").** Waktu splash kini konstanta di `SplashScreen.vue` (`TAKE_OFF`, `FLIGHT`, `FADE`, `LANDING`, `EXIT`), sehingga mudah disetel lagi.
+
+| | Sebelum | Sekarang |
+| - | ------- | -------- |
+| Bintang saja sebelum Abot muncul | 0.31 detik | **0.6 detik** |
+| Penerbangan | 1.1 detik | **1.8 detik** |
+| Pudar luar angkasa | 0.5 detik, mulai 0.85 | **0.6 detik, mulai 1.7** (`EXIT`) |
+| `reveal` (hero mulai) | 0.95 | **1.8** |
+| `done` / serah-terima | 1.41 | **2.4** |
+
+Perubahan lain:
+- Drift bintang diperpanjang menjadi `LANDING + 0.6`.
+- Pendaratan `/#section` di `TAKE_OFF − 0.06`; gerbang di `TAKE_OFF − 0.01` (maks 0.6 detik, tidak berubah).
+- Watchdog dinaikkan 4 → **6 detik** supaya tidak memotong splash yang lebih panjang di halaman yang masih berat.
+- Pratinjau `docs/splash-variants.html` ikut disamakan.
+
+Uji ulang di build (profil baru), tanpa error console dan tanpa elemen hero di opacity 0:
+- **Landing 1280 light**: frame terakhir salinan = robot hero (844, 272, 311×288), lalu robot hero `opacity 1`.
+- **375 mobile dark**: tepat di (127, 113, 121×112).
+- **`/#achievement` 1280**: mendarat y = 3726, dan salinan berakhir tepat di kotak Abot mini (1204, 660, 48×44) sebelum Abot mini tampil.
+- **Terkunci di headless**: 3.0–3.6 detik (nominal 2.4 + gerbang + perlambatan selama halaman dimuat); di perangkat nyata mestinya mendekati 2.4. Target lama "≤ 1.6 detik" (brief R21) sengaja dilampaui atas permintaan user.
+
+**Revisi identitas (2026-11-01, permintaan user: "kurang menunjukkan identitas portfolio gua").** Ditanyakan dulu (AskUserQuestion, 4 opsi: rasi bintang A, wordmark tengah, spanduk ditarik Abot, transmisi). User memilih **rasi bintang A**. Ini **membatalkan jawaban #5 R21** ("tanpa wordmark").
+
+| Detik | Yang terjadi |
+| ----- | ------------ |
+| 0.00–0.40 | Luar angkasa dan bintang muncul (seperti sebelumnya). |
+| 0.30–1.01 | Tujuh bintang rasi menyala satu per satu (`scale`/`opacity`, stagger 0.06): kaki kiri, lutut, **puncak** (`fill-brand-red`, seperti ujung antena Abot), lutut, kaki kanan, dan dua ujung palang. Tiap bintang punya halo `fill-primary-strong`. |
+| 0.55–1.22 | Garis rasi tergambar (`strokeDashoffset` dari `getTotalLength()`, `stroke-primary-strong`, stagger 0.08). Palang menyambung kedua kaki. |
+| 0.80–1.56 | Nama `HERO_NAME` ("Muammar Aufar Prasetya", konstanta yang sama dengan hero) naik per kata dalam mask. |
+| 1.10–1.60 | "PORTFOLIO" muncul di bawahnya (`text-primary-strong`, huruf kapital berjarak). |
+| 1.40 | (`/#section`) mendarat di bawah penutup. |
+| 1.50–1.75 | Abot **keluar dari rasi A**: target dipilih (`introLanding()`), Abot muncul di tengah rasi seukuran ±75% lebarnya, dan rasi meredup ke 0.3. |
+| 1.75 | Gerbang "siap" (maks 0.6 detik). |
+| 1.75–3.05 | Abot terbang melengkung langsung ke tempatnya (`power2.inOut`, condong ke arah terbang, jet padam dan bayangan muncul di 15% terakhir). |
+| 2.35 `exit` | Luar angkasa, rasi, dan nama memudar (0.6 detik). |
+| 2.45 `reveal` | Hero masuk. |
+| 3.05 `done` | Serah-terima. |
+
+- Nama dan rasi berada di dalam lapisan luar angkasa (token dark), `aria-hidden`; label status tetap "Loading portfolio".
+- Mobile: rasi `size-36` dan nama `text-2xl`; mulai `sm`/`md` lebih besar.
+- Non-landing: Abot keluar dari rasi lalu meninggalkan layar ke kanan atas.
+
+**Uji di build** (profil baru):
+- **Serah-terima**: tepat di landing 1280 light (844, 272, 311×288), 375 mobile dark (127, 113, 121×112), dan `/#achievement` 1280 (pojok 1204, 660, 48×44; mendarat y = 3726).
+- **Screencast**: rasi A + nama + "PORTFOLIO" terlihat, lalu Abot keluar dari A dan terbang ke hero.
+- **Lainnya**: tanpa error console; tidak ada elemen hero di opacity 0.
+- **Durasi**: nominal **3.05 detik**; di headless terkunci 3.2–3.4 detik.
+
+Pratinjau `docs/splash-variants.html` **belum** memuat rasi A (masih versi penerbangan tanpa identitas); acuannya kode di `SplashScreen.vue`.

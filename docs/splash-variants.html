@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Varian Splash (R21)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+    /*
+     * Static preview for R21 (docs/animation-plan.md §7). Not imported or
+     * built. Token values are copied as-is from resources/css/app.css
+     * (:root = light, .dark = dark) and everything below only uses them,
+     * like the app does. The mock site is a rough stand-in for the hero and
+     * About, sized in "real" pixels through --u (1280 or 375 wide viewport).
+     */
+    .theme-light {
+        --background: hsl(220 20% 97%);
+        --foreground: hsl(222 47% 11%);
+        --card: hsl(0 0% 100%);
+        --muted: hsl(220 14% 95%);
+        --muted-foreground: hsl(220 9% 40%);
+        --primary: hsl(217, 65%, 43%);
+        --primary-foreground: hsl(0 0% 98%);
+        --primary-strong: var(--primary);
+        --border: hsl(220 13% 89%);
+        --surface: hsl(0 0% 100% / 0.62);
+        --surface-border: hsl(222 47% 11% / 0.08);
+        --brand-red: hsl(345 80% 56%);
+        --brand-red-strong: hsl(350 72% 46%);
+    }
+
+    .theme-dark {
+        --background: hsl(222 25% 6%);
+        --foreground: hsl(210 20% 96%);
+        --card: hsl(222 22% 9%);
+        --muted: hsl(222 18% 13%);
+        --muted-foreground: hsl(218 12% 66%);
+        --primary: hsl(217, 65%, 43%);
+        --primary-foreground: hsl(0 0% 98%);
+        --primary-strong: color-mix(in oklab, var(--primary) 62%, white);
+        --border: hsl(222 16% 17%);
+        --surface: hsl(222 22% 12% / 0.55);
+        --surface-border: hsl(0 0% 100% / 0.08);
+        --brand-red: hsl(343 58% 48%);
+        --brand-red-strong: hsl(345 85% 70%);
+    }
+
+    .fill-primary { fill: var(--primary); }
+    .fill-primary-foreground { fill: var(--primary-foreground); }
+    .fill-card { fill: var(--card); }
+    .fill-background { fill: var(--background); }
+    .fill-foreground { fill: var(--foreground); }
+    .fill-brand-red { fill: var(--brand-red); }
+    .fill-none { fill: none; }
+    .stroke-primary { stroke: var(--primary); }
+    .stroke-primary-foreground { stroke: var(--primary-foreground); }
+    .stroke-border { stroke: var(--border); }
+    .stroke-card { stroke: var(--card); }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        padding: 32px 16px 64px;
+        font-family: Poppins, system-ui, sans-serif;
+        background: var(--muted);
+        color: var(--foreground);
+    }
+
+    main { max-width: 1280px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    h2 { margin: 0; font-size: 1.25rem; }
+    p { margin: 0; line-height: 1.6; }
+    .intro { max-width: 75ch; color: var(--muted-foreground); }
+    .intro + .intro { margin-top: 8px; }
+
+    .global { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+    .concept {
+        margin-top: 32px;
+        padding: 24px;
+        border-radius: 24px;
+        background: var(--card);
+        border: 1px solid var(--border);
+    }
+
+    .concept header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+    .badge {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary-strong);
+    }
+    .badge.warn { color: var(--brand-red-strong); }
+    .desc { margin-top: 8px; color: var(--muted-foreground); font-size: 0.95rem; max-width: 90ch; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+
+    button.replay {
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        cursor: pointer;
+    }
+    button.replay:focus-visible, .controls input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .controls label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; cursor: pointer; }
+    .controls input { accent-color: var(--primary); }
+
+    .readout {
+        margin-left: auto;
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted-foreground);
+    }
+
+    .track {
+        position: relative;
+        height: 34px;
+        margin-top: 12px;
+        border-radius: 8px;
+        background: var(--muted);
+        overflow: hidden;
+        font-size: 0.7rem;
+    }
+    .track .seg { position: absolute; top: 6px; height: 8px; border-radius: 4px; }
+    .track .seg.splash { background: var(--foreground); opacity: 0.55; }
+    .track .seg.hero { top: 16px; background: var(--primary); }
+    .track .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted-foreground); }
+    .track .tick span { position: absolute; bottom: 1px; left: 3px; white-space: nowrap; color: var(--muted-foreground); }
+    .track .cursor { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--brand-red); }
+    .legend { margin-top: 6px; font-size: 0.75rem; color: var(--muted-foreground); }
+
+    .stages {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 16px;
+        align-items: start;
+        margin-top: 16px;
+    }
+    @media (max-width: 760px) {
+        .stages { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+        .stage.desktop { width: 100%; }
+    }
+
+    .stage {
+        position: relative;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        container-type: inline-size;
+    }
+    .stage.desktop { aspect-ratio: 16 / 10; }
+    .stage.mobile { width: 260px; aspect-ratio: 375 / 750; }
+    .stage-label { margin-top: 6px; font-size: 0.75rem; color: var(--muted-foreground); text-align: center; }
+
+    details { margin-top: 16px; }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--border); }
+    th { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted-foreground); font-weight: 600; }
+
+    /* ---------- Mock viewport ---------- */
+
+    .vp {
+        --u: calc(100cqw / 1280);
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: Poppins, system-ui, sans-serif;
+        line-height: 1.2;
+    }
+    .vp.mobile { --u: calc(100cqw / 375); }
+
+    .vp .glass { background: var(--surface); border: 1px solid var(--surface-border); }
+
+    .vp .nav {
+        position: absolute;
+        z-index: 5;
+        top: calc(12 * var(--u));
+        left: 50%;
+        translate: -50% 0;
+        display: flex;
+        align-items: center;
+        gap: calc(22 * var(--u));
+        height: calc(48 * var(--u));
+        padding: 0 calc(8 * var(--u));
+        border-radius: 999px;
+        font-size: calc(14 * var(--u));
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    .vp .nav .logo {
+        width: calc(32 * var(--u));
+        height: calc(32 * var(--u));
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+    }
+    .vp .nav .logo svg { height: calc(22 * var(--u)); }
+    .vp .nav .active {
+        padding: calc(6 * var(--u)) calc(14 * var(--u));
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+    .vp .nav .dot {
+        width: calc(32 * var(--u));
+        height: calc(32 * var(--u));
+        border-radius: 999px;
+        background: var(--muted);
+    }
+    .vp.mobile .nav { width: calc(343 * var(--u)); justify-content: space-between; height: calc(56 * var(--u)); }
+    .vp.mobile .nav .link { display: none; }
+
+    .vp .site { position: absolute; inset: 0 0 auto 0; }
+
+    .vp .hero {
+        position: relative;
+        height: calc(800 * var(--u));
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        align-content: center;
+        align-items: center;
+        column-gap: calc(48 * var(--u));
+        padding: calc(112 * var(--u)) calc(80 * var(--u)) calc(80 * var(--u));
+    }
+    .vp.mobile .hero {
+        height: calc(750 * var(--u));
+        grid-template-columns: 1fr;
+        row-gap: calc(12 * var(--u));
+        text-align: center;
+        padding: calc(96 * var(--u)) calc(20 * var(--u)) calc(64 * var(--u));
+    }
+    .vp .hero-text { display: flex; flex-direction: column; align-items: flex-start; }
+    .vp.mobile .hero-text { align-items: center; }
+    .vp .greet { font-size: calc(36 * var(--u)); font-weight: 700; }
+    .vp .name {
+        margin: calc(8 * var(--u)) 0 0;
+        font-size: calc(64 * var(--u));
+        font-weight: 700;
+        line-height: 1.05;
+        color: var(--primary);
+    }
+    .vp.mobile .greet { font-size: calc(24 * var(--u)); }
+    .vp.mobile .name { font-size: calc(40 * var(--u)); }
+
+    .vp .m { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: 0.08em; }
+    .vp .w { display: inline-block; }
+
+    .vp .chips { display: flex; flex-wrap: wrap; gap: calc(10 * var(--u)); margin: calc(32 * var(--u)) 0 0; padding: 0; list-style: none; }
+    .vp.mobile .chips { justify-content: center; margin-top: calc(20 * var(--u)); }
+    .vp .chips li {
+        padding: calc(9 * var(--u)) calc(16 * var(--u));
+        border-radius: 999px;
+        font-size: calc(14 * var(--u));
+        font-weight: 600;
+    }
+    .vp .desc-bars { width: 100%; max-width: calc(560 * var(--u)); margin-top: calc(24 * var(--u)); display: grid; gap: calc(10 * var(--u)); }
+    .vp.mobile .desc-bars { margin-inline: auto; }
+    .vp .bar { height: calc(12 * var(--u)); border-radius: 999px; background: var(--muted-foreground); opacity: 0.25; }
+    .vp .bar.short { width: 70%; }
+    .vp.mobile .bar.short { margin-inline: auto; }
+    .vp .ctas { display: flex; gap: calc(12 * var(--u)); margin-top: calc(32 * var(--u)); }
+    .vp.mobile .ctas { justify-content: center; margin-top: calc(24 * var(--u)); }
+    .vp .btn {
+        display: inline-flex;
+        align-items: center;
+        height: calc(48 * var(--u));
+        padding: 0 calc(28 * var(--u));
+        border-radius: 999px;
+        font-size: calc(16 * var(--u));
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .vp.mobile .btn { height: calc(44 * var(--u)); padding: 0 calc(20 * var(--u)); font-size: calc(14 * var(--u)); }
+    .vp .btn.primary { background: var(--primary); color: var(--primary-foreground); }
+
+    .vp .hero-bot { display: flex; justify-content: center; }
+    .vp.mobile .hero-bot { order: -1; }
+    .vp .hero-bot .abot { height: calc(288 * var(--u)); width: auto; }
+    .vp.mobile .hero-bot .abot { height: calc(112 * var(--u)); }
+
+    .vp .about { padding: calc(110 * var(--u)) calc(80 * var(--u)) 0; height: calc(800 * var(--u)); }
+    .vp.mobile .about { padding: calc(96 * var(--u)) calc(20 * var(--u)) 0; text-align: center; }
+    .vp .eyebrow { font-size: calc(14 * var(--u)); font-weight: 600; letter-spacing: 0.12em; color: var(--brand-red-strong); }
+    .vp .about h4 { margin: calc(10 * var(--u)) 0 calc(28 * var(--u)); font-size: calc(44 * var(--u)); font-weight: 700; }
+    .vp.mobile .about h4 { font-size: calc(30 * var(--u)); }
+    .vp .about .hl { color: var(--primary); }
+    .vp .about .bars { display: grid; gap: calc(12 * var(--u)); max-width: calc(720 * var(--u)); }
+
+    .vp .corner {
+        position: absolute;
+        z-index: 4;
+        right: calc(24 * var(--u));
+        bottom: calc(24 * var(--u));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(12 * var(--u));
+    }
+    .vp.mobile .corner { right: calc(20 * var(--u)); bottom: calc(20 * var(--u)); }
+    .vp .mini { width: calc(56 * var(--u)); display: flex; justify-content: center; visibility: hidden; }
+    .vp .mini .abot { height: calc(44 * var(--u)); width: auto; }
+    .vp .bubble { width: calc(56 * var(--u)); height: calc(56 * var(--u)); border-radius: 999px; background: var(--primary); }
+
+    .vp .abot { display: block; overflow: visible; }
+
+    .vp .splash { position: absolute; inset: 0; z-index: 10; }
+
+    /* Sekarang (pembanding) */
+    .cur { background: var(--background); display: grid; place-items: center; }
+    .cur .glow {
+        position: absolute;
+        width: calc(384 * var(--u));
+        height: calc(384 * var(--u));
+        border-radius: 999px;
+        filter: blur(calc(100 * var(--u)));
+    }
+    .cur .g1 { background: color-mix(in oklab, var(--primary) 25%, transparent); translate: calc(-96 * var(--u)) calc(-64 * var(--u)); }
+    .cur .g2 { background: color-mix(in oklab, var(--brand-red) 20%, transparent); translate: calc(96 * var(--u)) calc(64 * var(--u)); }
+    .cur .box { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .cur .mark {
+        width: calc(112 * var(--u));
+        height: calc(112 * var(--u));
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+    }
+    .cur .mark img { height: calc(64 * var(--u)); }
+    .cur .title { margin-top: calc(24 * var(--u)); font-size: calc(30 * var(--u)); font-weight: 700; }
+    .cur .trk { margin-top: calc(24 * var(--u)); width: calc(192 * var(--u)); height: calc(4 * var(--u)); border-radius: 999px; background: var(--muted); overflow: hidden; }
+    .cur .fill { height: 100%; background: var(--primary); transform-origin: left; }
+
+    /* Konsep A */
+    .a-bg { position: absolute; inset: 0; background: var(--background); }
+    .a-bot { position: absolute; left: 0; top: 0; }
+    .a-bot .abot { width: 100%; height: auto; }
+    .a-word, .b-word {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: calc(22 * var(--u));
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .vp.mobile .a-word, .vp.mobile .b-word { font-size: calc(20 * var(--u)); }
+
+    /* Konsep B */
+    .b-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    /* Konsep C */
+    .c-sheet, .c-flap, .c-shadow { position: absolute; inset: 0; }
+    .c-sheet {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        display: grid;
+        place-items: center;
+    }
+    .c-flap { background: color-mix(in oklab, var(--primary) 72%, var(--primary-foreground)); }
+
+    /* Campuran: sheet in the page colour, paper back as the showcase cards */
+    .d-sheet, .d-flap { position: absolute; inset: 0; }
+    .d-sheet { background: var(--background); }
+    .d-flap { background: color-mix(in oklab, var(--card) 90%, var(--foreground)); }
+    .c-shadow { background: color-mix(in oklab, var(--foreground) 22%, transparent); }
+
+    /* Luar angkasa (R21b): the layer carries .theme-dark, so it is night in both themes */
+    .space { position: absolute; inset: 0; background: var(--background); }
+    .space .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .space .neb { position: absolute; border-radius: 999px; filter: blur(calc(110 * var(--u))); }
+    .space .n1 {
+        left: 25%; top: 25%; width: calc(448 * var(--u)); height: calc(448 * var(--u)); translate: -50% -50%;
+        background: color-mix(in oklab, var(--primary) 25%, transparent);
+    }
+    .space .n2 {
+        right: 25%; bottom: 25%; width: calc(384 * var(--u)); height: calc(384 * var(--u)); translate: 50% 50%;
+        background: color-mix(in oklab, var(--brand-red) 15%, transparent);
+    }
+    .fill-primary-strong { fill: var(--primary-strong); }
+    .c-word { font-size: calc(56 * var(--u)); font-weight: 700; line-height: 1.05; text-align: center; }
+    .vp.mobile .c-word { font-size: calc(40 * var(--u)); }
+    .c-word .sub {
+        display: block;
+        margin-top: calc(14 * var(--u));
+        font-size: calc(16 * var(--u));
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.8;
+    }
+</style>
+</head>
+<body class="theme-light">
+<main>
+    <h1>Splash screen — konsep (R21 / R21b)</h1>
+    <p class="intro">
+        Pratinjau gerak untuk §7 R21 di <code>docs/animation-plan.md</code>. Tiap konsep diputar di viewport tiruan
+        desktop (1280×800) dan mobile (375×750) sekaligus; hero dan About hanya tiruan kasar supaya terlihat
+        bagaimana splash menyambung ke hero dalam satu timeline. Garis waktu di bawah tombol: abu-abu = splash
+        (scroll terkunci), biru = intro hero yang di-nest di label <code>reveal</code>.
+    </p>
+    <p class="intro">
+        <strong>Buka via /#about</strong> mensimulasikan kunjungan pertama lewat link section: halaman sudah
+        harus berada di About saat splash selesai. <strong>Lambat</strong> memutar 0.25×. Semua warna dari token
+        <code>app.css</code> yang disalin di atas; easing <code>brand</code> kecuali yang disebut di tabel.
+    </p>
+    <div class="global controls">
+        <button type="button" class="replay" data-all>Putar ulang semua</button>
+        <label><input type="checkbox" data-global="dark" /> Dark (semua)</label>
+        <label><input type="checkbox" data-global="slow" /> Lambat 0.25× (semua)</label>
+    </div>
+
+    <section class="concept" data-concept="space">
+        <header>
+            <h2>Luar angkasa — dipakai (R21b)</h2>
+            <span class="badge">terkunci ±2.4 detik</span>
+        </header>
+        <p class="desc">
+            Selalu malam (token dark, juga di light mode): tiga lapisan bintang yang bergerak pelan mendekat dan
+            nebula samar. Abot masuk dari kiri bawah dengan jet menyala dan terbang satu kali, melengkung, langsung
+            ke tempatnya di hero, sementara luar angkasa memudar. Jet padam dan bayangan muncul saat mendarat, lalu
+            robot hero mengambil alih dan melambai. Lewat /#about: Abot terbang ke pojok, ke Abot mini. Di aplikasi,
+            Abot menunggu sebentar (font + intro hero, maks 0.6 detik) sebelum lepas landas; di pratinjau tidak.
+            <strong>Catatan:</strong> versi di aplikasi kini menambahkan rasi bintang huruf A + nama + "Portfolio",
+            dan Abot keluar dari rasi itu (lihat plan §7, revisi identitas); pratinjau ini belum memuatnya.
+        </p>
+    </section>
+
+    <section class="concept" data-concept="d">
+        <header>
+            <h2>Campuran (A + B + C) — diganti R21b</h2>
+            <span class="badge">terkunci 1.5 detik</span>
+        </header>
+        <p class="desc">
+            Garis A tergambar lalu terisi dari bawah (B), Abot yang masih padam menyala: lampu sabuk, visor
+            berkedip, mata terbuka (A). Lalu lembar splash dilipat dari pojok kiri bawah ke kanan atas (C)
+            sementara Abot terbang ke tempatnya di hero (A). Tanpa wordmark; lembar berwarna latar dengan punggung
+            kertas seperti kartu Projects. Lewat /#about: Abot terbang ke pojok. Zoom visor B tidak dipakai karena
+            Abot tidak bisa sekaligus menjadi jendela dan terbang ke hero.
+        </p>
+    </section>
+
+    <section class="concept" data-concept="current">
+        <header>
+            <h2>Sekarang — pembanding</h2>
+            <span class="badge warn">terkunci ±2.1 detik</span>
+        </header>
+        <p class="desc">
+            Logo dalam lingkaran kaca + judul + progress bar palsu (1 detik, tidak terkait apa pun), lalu
+            <code>clip-path: circle()</code> mengecil ke titik robot. Coba "Buka via /#about": lingkaran menutup ke
+            robot, hero sempat terlihat, lalu halaman melompat ke About.
+        </p>
+    </section>
+
+    <section class="concept" data-concept="a">
+        <header>
+            <h2>A — "Abot menyala"</h2>
+            <span class="badge">terkunci 1.55 detik</span>
+        </header>
+        <p class="desc">
+            Karakter. Abot "mati" di tengah layar lalu booting: tiga lampu sabuk menyala berurutan (status), halo
+            antena berdenyut, visor berkedip menyala, mata terbuka. Lalu Abot sendiri terbang melengkung ke
+            tempatnya di hero sementara latar menutup ke titik yang sama; splash berakhir tepat saat ia mendarat dan
+            robot hero mengambil alih (tanpa pop kedua, langsung melambai). Lewat /#about: Abot terbang ke pojok,
+            ke tempat Abot mini.
+        </p>
+    </section>
+
+    <section class="concept" data-concept="b">
+        <header>
+            <h2>B — "Jendela visor"</h2>
+            <span class="badge">terkunci 1.6 detik</span>
+        </header>
+        <p class="desc">
+            Grafis/sinematik. Garis A (siluet Abot) tergambar, isinya naik dari bawah, mata menyala. Abot
+            memejamkan mata, kaca visor menjadi bening, dan "kamera" masuk menembus visor: situs terlihat lewat
+            visor yang membesar sampai menutupi layar. Tidak bergantung pada posisi robot, jadi /#about otomatis
+            benar.
+        </p>
+    </section>
+
+    <section class="concept" data-concept="c">
+        <header>
+            <h2>C — "Lembar dilipat"</h2>
+            <span class="badge">terkunci 1.3 detik</span>
+        </header>
+        <p class="desc">
+            Tenang dan paling singkat. Lembar <code>--primary</code> dengan wordmark yang naik per kata, lalu lembar
+            dilipat dari pojok kiri bawah ke kanan atas, gerak yang sama dengan pergantian kartu Projects &amp;
+            Achievements, memperlihatkan hero di bawahnya. Tidak bergantung pada posisi robot.
+        </p>
+    </section>
+</main>
+
+<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../node_modules/gsap/dist/CustomEase.min.js"></script>
+<script>
+    // Offline copies come from node_modules; without them, fall back to the CDN.
+    if (!window.gsap) {
+        document.write(
+            '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"><\/script>' +
+                '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/CustomEase.min.js"><\/script>',
+        );
+    }
+</script>
+<script>
+(() => {
+    gsap.registerPlugin(CustomEase);
+    CustomEase.create('brand', '0.22, 1, 0.36, 1');
+    gsap.defaults({ ease: 'brand', duration: 0.8 });
+
+    // Geometry copied from resources/js/components/site/abotShape.ts.
+    const SIL =
+        'M54 100 A66 66 0 0 1 186 100 C186 138 214 160 222 180 Q226 190 214 190 L140 190 Q133 190 132 183 ' +
+        'C131 172 127 164 120 164 C113 164 109 172 108 183 Q107 190 100 190 L26 190 Q14 190 18 180 C26 160 54 138 54 100 Z';
+    const SEAM = 'L93 -20 L120 164 L120 240';
+    const SPLIT_L = `M-20 -20 ${SEAM} L-20 240 Z`;
+    const SPLIT_R = `M260 -20 ${SEAM} L260 240 Z`;
+    const SHEEN = 'M149 50 A58 58 0 0 1 178 100 C179 130 196 150 206 162';
+    const KNEE =
+        'M43 162.57 A2 2 0 0 1 45 162.57 L49.1 164.92 A2 2 0 0 1 50.1 166.66 L50.1 171.34 A2 2 0 0 1 49.1 173.08 ' +
+        'L45 175.43 A2 2 0 0 1 43 175.43 L38.9 173.08 A2 2 0 0 1 37.9 171.34 L37.9 166.66 A2 2 0 0 1 38.9 164.92 Z';
+    // The visor capsule as a path (x 68–172, y 72–112, r 20), for holes.
+    const CAPSULE = 'M88 72 H152 A20 20 0 0 1 152 112 H88 A20 20 0 0 1 88 72 Z';
+
+    let uid = 0;
+
+    const arms = () => `
+        <g data-part="arm-l"><g transform="rotate(50 40 129)">
+            <rect x="34" y="128" width="12" height="26" rx="6" class="fill-primary" />
+            <circle cx="40" cy="157" r="6.5" stroke-width="2" class="fill-card stroke-border" />
+        </g></g>
+        <g data-part="arm-r"><g transform="rotate(-50 200 129)">
+            <rect x="194" y="128" width="12" height="26" rx="6" class="fill-primary" />
+            <circle cx="200" cy="157" r="6.5" stroke-width="2" class="fill-card stroke-border" />
+        </g></g>`;
+
+    const belt = (extra = '') => `
+        <rect x="38" y="118" width="164" height="22" rx="11" stroke-width="2" class="fill-card stroke-border" />
+        <circle cx="40" cy="129" r="4" class="fill-primary" />
+        <circle cx="200" cy="129" r="4" class="fill-primary" />
+        <circle cx="108" cy="129" r="3.5" class="fill-primary" />
+        <circle cx="120" cy="129" r="3.5" class="fill-brand-red" />
+        <circle cx="132" cy="129" r="3.5" class="fill-primary" fill-opacity="0.45" />
+        ${extra}`;
+
+    const eyes = () => `
+        <g data-part="eyes">
+            <rect x="101" y="83" width="10" height="18" rx="5" class="fill-primary-foreground" />
+            <rect x="129" y="83" width="10" height="18" rx="5" class="fill-primary-foreground" />
+        </g>`;
+
+    const antenna = () => `
+        <g data-part="antenna">
+            <rect x="118" y="10" width="4" height="26" rx="2" class="fill-primary" />
+            <circle data-part="halo" cx="120" cy="8" r="6" class="fill-brand-red" />
+            <circle cx="120" cy="8" r="6" class="fill-brand-red" />
+        </g>`;
+
+    /**
+     * Abot as AbotFigure.vue draws it; `off` adds the unlit overlays of
+     * concept A, `draw` the outline and rising fill of the mixed concept,
+     * `jet` the flames under the feet of the space concept.
+     */
+    function abot({ detail = 'full', off = false, draw = false, jet = false } = {}) {
+        const id = `ab${++uid}`;
+        const full = detail === 'full';
+
+        return `
+<svg viewBox="0 -6 240 222" class="abot" aria-hidden="true">
+    <ellipse data-part="shadow" cx="120" cy="207" rx="106" ry="5" class="fill-foreground" fill-opacity="0.1" />
+    <g data-part="body">
+        <defs>
+            <clipPath id="${id}-l"><path d="${SPLIT_L}" /></clipPath>
+            <clipPath id="${id}-r"><path d="${SPLIT_R}" /></clipPath>
+            <clipPath id="${id}-rise"><rect data-part="rise" x="-40" y="${draw ? 216 : -14}" width="320" height="${draw ? 0 : 230}" /></clipPath>
+        </defs>
+        <g clip-path="url(#${id}-rise)">
+        ${antenna()}
+        ${jet ? `<g data-part="jets">${[50, 190]
+            .map(
+                (cx) => `<g><path d="M${cx - 12} 198 Q${cx} 238 ${cx + 12} 198 Z" class="fill-brand-red" />` +
+                    `<path d="M${cx - 6} 198 Q${cx} 222 ${cx + 6} 198 Z" class="fill-primary-strong" /></g>`,
+            )
+            .join('')}</g>` : ''}
+        <ellipse cx="50" cy="194" rx="42" ry="10" class="fill-primary" />
+        <ellipse cx="190" cy="194" rx="42" ry="10" class="fill-primary" />
+        <path d="${SIL}" clip-path="url(#${id}-l)" stroke-width="2" stroke-linejoin="round" class="fill-card stroke-border" />
+        ${full ? `
+        <g stroke-width="2.5" stroke-linecap="round" class="fill-none stroke-primary">
+            <path d="M92 152 L82 176" /><path d="M78 150 L64 172" />
+        </g>
+        <g class="fill-primary"><circle cx="82" cy="176" r="3" /><circle cx="64" cy="172" r="3" /></g>
+        <path d="${KNEE}" class="fill-primary" />` : ''}
+        <path d="${SIL}" clip-path="url(#${id}-r)" class="fill-primary" />
+        ${full ? `<path d="${SHEEN}" stroke-width="3" stroke-linecap="round" stroke-opacity="0.25" class="fill-none stroke-primary-foreground" />` : ''}
+        <g data-part="visor">
+            <rect x="68" y="72" width="104" height="40" rx="20" stroke-width="5" class="fill-primary stroke-card" />
+            ${full ? '<path d="M80 90 Q82 82 90 80" stroke-width="3" stroke-linecap="round" stroke-opacity="0.5" class="fill-none stroke-primary-foreground" />' : ''}
+            ${eyes()}
+            ${full ? `
+            <circle cx="84" cy="102" r="3.5" class="fill-brand-red" fill-opacity="0.65" />
+            <circle cx="156" cy="102" r="3.5" class="fill-brand-red" fill-opacity="0.65" />` : ''}
+            ${off ? '<rect data-part="visor-off" x="70.5" y="74.5" width="99" height="35" rx="17.5" class="fill-background" opacity="0.78" />' : ''}
+        </g>
+        ${arms()}
+        ${belt(off ? `
+            <circle data-part="belt-off" cx="108" cy="129" r="4.5" class="fill-card" opacity="0.92" />
+            <circle data-part="belt-off" cx="120" cy="129" r="4.5" class="fill-card" opacity="0.92" />
+            <circle data-part="belt-off" cx="132" cy="129" r="4.5" class="fill-card" opacity="0.92" />` : '')}
+        </g>
+        ${draw ? `<path data-part="outline" d="${SIL}" stroke-width="3" stroke-linejoin="round" class="fill-none stroke-primary" />` : ''}
+    </g>
+</svg>`;
+    }
+
+    /**
+     * Corner fold of a full-screen sheet, bottom-left → top-right (the
+     * geometry of motion/pageFlip.ts). Returns the progress object and the
+     * function that redraws the three clip-paths from it.
+     */
+    function sheetFold(st, sheet, flapEl, shadowEl) {
+        const W = st.vp.clientWidth;
+        const H = st.vp.clientHeight;
+        const D = Math.hypot(W, H);
+        const ux = W / D;
+        const uy = -H / D;
+        const proj = ([x, y]) => x * ux + (y - H) * uy;
+        const rect = [[0, 0], [W, 0], [W, H], [0, H]];
+        const clip = (poly, f) => {
+            const out = [];
+            poly.forEach((P, i) => {
+                const Q = poly[(i + 1) % poly.length];
+                const fp = f(P);
+                const fq = f(Q);
+                if (fp >= 0) out.push(P);
+                if (fp >= 0 !== fq >= 0) {
+                    const t = fp / (fp - fq);
+                    out.push([P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t]);
+                }
+            });
+            return out;
+        };
+        const css = (pts) =>
+            pts.length < 3 ? 'polygon(0 0, 0 0, 0 0)' : `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(', ')})`;
+        const fold = { p: 0 };
+        const draw = () => {
+            const d = fold.p * D;
+            const rest = clip(rect, (X) => proj(X) - d);
+            const lifted = clip(rect, (X) => d - proj(X));
+            const flap = lifted.map((X) => {
+                const m = 2 * (d - proj(X));
+                return [X[0] + m * ux, X[1] + m * uy];
+            });
+            const off = 10 * st.u * Math.sin(Math.PI * fold.p);
+            sheet.style.clipPath = css(rest);
+            flapEl.style.clipPath = css(flap);
+            shadowEl.style.clipPath = css(flap.map(([x, y]) => [x + off * ux, y + off * uy]));
+        };
+        // Clip-path set from the first frame, so the GPU work for a polygon
+        // clip happens before anything moves.
+        draw();
+
+        return { fold, draw };
+    }
+
+    const words = (text) =>
+        text
+            .split(' ')
+            .map((w) => `<span class="m"><span class="w">${w}</span></span>`)
+            .join(' ');
+
+    const SITE = (device) => `
+<div class="vp ${device}">
+    <div class="site">
+        <section class="hero">
+            <div class="hero-text">
+                <p class="greet">Hi, I'm</p>
+                <p class="name">${words('Muammar Aufar Prasetya')}</p>
+                <ul class="chips">
+                    <li class="glass">Web Developer</li><li class="glass">Mobile Developer</li><li class="glass">Software Engineer</li>
+                </ul>
+                <div class="desc-bars"><div class="bar"></div><div class="bar short"></div></div>
+                <div class="ctas"><span class="btn primary">View Projects →</span><span class="btn glass">Achievement</span></div>
+            </div>
+            <div class="hero-bot">${abot()}</div>
+        </section>
+        <section class="about">
+            <p class="eyebrow">ABOUT ME</p>
+            <h4>Get to know <span class="hl">me</span></h4>
+            <div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar short"></div></div>
+        </section>
+    </div>
+    <nav class="nav glass">
+        <span class="logo">${abot({ detail: 'mini' })}</span>
+        <span class="active">Home</span><span class="link">About</span><span class="link">Projects</span><span class="link">Achievements</span>
+        <span class="dot"></span>
+    </nav>
+    <div class="corner"><div class="mini">${abot({ detail: 'mini' })}</div><div class="bubble"></div></div>
+    <div class="splash"></div>
+</div>`;
+
+    /* ---------- Shared pieces ---------- */
+
+    const q = (el, sel) => el.querySelector(sel);
+    const qa = (el, sel) => [...el.querySelectorAll(sel)];
+
+    /** Box of `el` relative to the mock viewport. */
+    function box(st, el) {
+        const a = el.getBoundingClientRect();
+        const b = st.vp.getBoundingClientRect();
+
+        return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+    }
+
+    const centre = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+
+    function makeStage(host, device) {
+        host.innerHTML = SITE(device);
+        const vp = q(host, '.vp');
+        const st = {
+            vp,
+            device,
+            u: vp.clientWidth / (device === 'mobile' ? 375 : 1280),
+            site: q(vp, '.site'),
+            splash: q(vp, '.splash'),
+            heroBot: q(vp, '.hero-bot .abot'),
+            mini: q(vp, '.mini'),
+            about: q(vp, '.about'),
+        };
+
+        return st;
+    }
+
+    /** Hero elements hidden until the intro, as Hero.vue/HeroBot.prepare() do. */
+    function prepareHero(st, { botVisible = false } = {}) {
+        const u = st.u;
+        gsap.set(q(st.vp, '.name'), { opacity: 0 });
+        gsap.set([q(st.vp, '.greet'), q(st.vp, '.desc-bars')], { opacity: 0, y: 16 * u });
+        gsap.set([...qa(st.vp, '.chips li'), ...qa(st.vp, '.ctas .btn')], { opacity: 0, y: 12 * u });
+
+        if (!botVisible) {
+            gsap.set(st.heroBot, { opacity: 0 });
+        }
+    }
+
+    function wave(svg) {
+        const arm = q(svg, '[data-part="arm-r"]');
+
+        return gsap
+            .timeline()
+            .to(arm, { rotation: -100, svgOrigin: '200 129', duration: 0.3 })
+            .to(arm, { rotation: -70, svgOrigin: '200 129', duration: 0.16, repeat: 3, yoyo: true, ease: 'sine.inOut' })
+            .to(arm, { rotation: 0, svgOrigin: '200 129', duration: 0.35 });
+    }
+
+    /** The hero's own segment, nested at the splash's `reveal` label (motion/intro.ts). */
+    function heroIntro(st, { pop = true } = {}) {
+        const vp = st.vp;
+        const tl = gsap.timeline({ paused: true });
+
+        tl.to(q(vp, '.greet'), { opacity: 1, y: 0 }, 0.1)
+            .set(q(vp, '.name'), { opacity: 1 }, 0.2)
+            .fromTo(qa(vp, '.name .w'), { yPercent: 110 }, { yPercent: 0, stagger: 0.06 }, 0.2)
+            .to(qa(vp, '.chips li'), { opacity: 1, y: 0, stagger: 0.06, duration: 0.6 }, '-=0.5')
+            .to(q(vp, '.desc-bars'), { opacity: 1, y: 0 }, '-=0.5')
+            .to(qa(vp, '.ctas .btn'), { opacity: 1, y: 0, stagger: 0.08, duration: 0.6 }, '-=0.55');
+
+        if (pop && !st.away) {
+            tl.fromTo(
+                st.heroBot,
+                { opacity: 0, scale: 0.4, y: 24 * st.u, transformOrigin: '50% 100%' },
+                { opacity: 1, scale: 1, y: 0, duration: 0.7 },
+                0,
+            ).add(wave(st.heroBot), 0.45);
+        }
+
+        return tl;
+    }
+
+    /**
+     * `/#about`: what landOnHash() does, plus what MiniBot does once the hero
+     * is gone (hero robot hidden, mini Abot in the corner).
+     */
+    function landOnAbout(st, { showMini = true } = {}) {
+        const navH = 72 * st.u;
+        gsap.set(st.site, { y: -(st.about.offsetTop - navH) });
+        st.away = true;
+        gsap.set(st.heroBot, { visibility: 'hidden' });
+
+        if (showMini) {
+            gsap.set(st.mini, { visibility: 'visible' });
+        }
+    }
+
+    const circle = (r, p) => `circle(${r}px at ${p.x}px ${p.y}px)`;
+
+    /* ---------- Concepts ---------- */
+
+    // Seeded PRNG (mulberry32), as resources/js/motion/canvas.ts.
+    const random = (seed) => {
+        let a = seed >>> 0;
+        return () => {
+            a = (a + 0x6d2b79f5) >>> 0;
+            let t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    };
+
+    // Far, middle and near stars, as SplashScreen.vue.
+    const STAR_LAYERS = [
+        { count: 80, size: [0.5, 1], alpha: [0.3, 0.6], drift: [1.06, -4] },
+        { count: 45, size: [0.8, 1.4], alpha: [0.5, 0.85], drift: [1.12, -10] },
+        { count: 18, size: [1.2, 2], alpha: [0.7, 1], drift: [1.2, -18] },
+    ];
+
+    const starLayers = () => {
+        const next = random(21);
+        const between = ([low, high]) => low + (high - low) * next();
+
+        return STAR_LAYERS.map(
+            (layer) =>
+                `<svg class="layer" aria-hidden="true">${Array.from({ length: layer.count }, () => {
+                    const tint = next();
+                    const tone = tint < 0.06 ? 'fill-brand-red' : tint < 0.18 ? 'fill-primary-strong' : 'fill-foreground';
+                    return `<circle cx="${(next() * 100).toFixed(2)}%" cy="${(next() * 100).toFixed(2)}%" r="${between(layer.size).toFixed(2)}" opacity="${between(layer.alpha).toFixed(2)}" class="${tone}" />`;
+                }).join('')}</svg>`,
+        ).join('');
+    };
+
+    const CONCEPTS = {
+        space(st, opts) {
+            const H = st.vp.clientHeight;
+            st.splash.innerHTML = `
+                <div class="space theme-dark"><div class="neb n1"></div><div class="neb n2"></div>${starLayers()}</div>
+                <div class="a-bot">${abot({ jet: true })}</div>`;
+            prepareHero(st);
+
+            const space = q(st.splash, '.space');
+            const bot = q(st.splash, '.a-bot');
+            const svg = q(bot, 'svg');
+            const part = (name) => q(svg, `[data-part="${name}"]`);
+            const RATIO = 222 / 240;
+
+            gsap.from(space, { opacity: 0, duration: 0.25 });
+            qa(space, '.layer').forEach((layer, i) => {
+                const [scale, y] = STAR_LAYERS[i].drift;
+                gsap.fromTo(layer, { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.1 });
+                gsap.to(layer, { scale, y: y * st.u, transformOrigin: '50% 50%', duration: 3, ease: 'none' });
+            });
+            gsap.to([...part('jets').children], {
+                scaleY: 1.3,
+                transformOrigin: '50% 0%',
+                duration: 0.07,
+                ease: 'sine.inOut',
+                yoyo: true,
+                repeat: -1,
+                stagger: 0.035,
+            });
+            gsap.set(part('shadow'), { opacity: 0 });
+
+            let landingEl = null;
+            let drawnWidth = 0;
+            const target = () => {
+                const b = box(st, landingEl);
+                return { x: b.x + b.w / 2, y: b.y + b.h / 2, width: b.w };
+            };
+            const flight = { progress: 0 };
+            const drawFlight = () => {
+                const k = flight.progress;
+                const to = target();
+                const startWidth = to.width * 0.35;
+                const from = { x: -startWidth, y: H + startWidth * 0.3 };
+                const control = { x: gsap.utils.interpolate(from.x, to.x, 0.35), y: Math.min(from.y, to.y) - H * 0.15 };
+                const v = 1 - k;
+                const bob = 6 * st.u * Math.sin(k * Math.PI * 4) * v;
+                const x = v * v * from.x + 2 * v * k * control.x + k * k * to.x;
+                const y = v * v * from.y + 2 * v * k * control.y + k * k * to.y + bob;
+                const touchdown = gsap.utils.clamp(0, 1, (k - 0.85) / 0.15);
+                gsap.set(bot, {
+                    x: x - drawnWidth / 2,
+                    y: y - (drawnWidth * RATIO) / 2,
+                    scale: gsap.utils.interpolate(startWidth, to.width, k) / drawnWidth,
+                    rotation: k < 0.5 ? 18 - 48 * k : -6 + 12 * (k - 0.5),
+                });
+                gsap.set(part('jets'), { opacity: 1 - touchdown });
+                gsap.set(part('shadow'), { opacity: touchdown });
+            };
+
+            const tl = gsap.timeline();
+            tl.call(() => opts.hash && landOnAbout(st, { showMini: false }), [], 0.54)
+                .call(() => {
+                    landingEl = st.away ? q(st.mini, '.abot') : st.heroBot;
+                    drawnWidth = target().width;
+                    gsap.set(bot, { width: drawnWidth, transformOrigin: '50% 50%', autoAlpha: 1 });
+                }, [], 0.6)
+                .to(flight, { progress: 1, duration: 1.8, ease: 'power1.out', onUpdate: drawFlight }, 0.6)
+                .addLabel('exit', 1.7)
+                .to(space, { opacity: 0, duration: 0.6 }, 'exit')
+                .addLabel('reveal', 1.8)
+                .addLabel('done', 2.4)
+                .call(() => {
+                    st.splash.style.display = 'none';
+                    if (st.away) {
+                        gsap.set(st.mini, { visibility: 'visible' });
+                        wave(q(st.mini, '.abot'));
+                    } else {
+                        gsap.set(st.heroBot, { opacity: 1 });
+                        wave(st.heroBot);
+                    }
+                }, [], 'done');
+            gsap.set(bot, { autoAlpha: 0 });
+
+            tl.add(heroIntro(st, { pop: false }).paused(false), 'reveal');
+
+            return tl;
+        },
+
+        current(st, opts) {
+            const u = st.u;
+            st.splash.className = 'splash cur';
+            st.splash.innerHTML = `
+                <div class="glow g1"></div><div class="glow g2"></div>
+                <div class="box">
+                    <div class="mark glass"><img src="../resources/js/assets/img/logo.png" alt="" /></div>
+                    <p class="title">Aufar's Portfolio</p>
+                    <div class="trk"><div class="fill"></div></div>
+                </div>`;
+            prepareHero(st);
+
+            const radius = Math.hypot(st.vp.clientWidth, st.vp.clientHeight);
+            let point = { x: 0, y: 0 };
+            const tl = gsap.timeline();
+
+            tl.from(q(st.splash, '.mark'), { opacity: 0, scale: 0.7, duration: 0.6 })
+                .from(q(st.splash, '.title'), { opacity: 0, y: 12 * u, duration: 0.6 }, 0.15)
+                .from(q(st.splash, '.fill'), { scaleX: 0, duration: 1 }, 0.1)
+                .addLabel('exit', 1.2)
+                .to([q(st.splash, '.mark'), q(st.splash, '.title'), q(st.splash, '.trk')], { opacity: 0, y: -12 * u, duration: 0.35, stagger: 0.04 }, 'exit')
+                .call(() => (point = centre(box(st, q(st.vp, '.hero-bot')))), [], 'exit+=0.1')
+                .fromTo(
+                    st.splash,
+                    { clipPath: () => circle(radius, point) },
+                    { clipPath: () => circle(0, point), duration: 0.8, immediateRender: false },
+                    'exit+=0.1',
+                )
+                .addLabel('reveal', 'exit+=0.45')
+                .addLabel('done', 'exit+=0.9')
+                .call(() => {
+                    st.splash.style.display = 'none';
+                    // Today the jump only happens once the page unlocks.
+                    if (opts.hash) landOnAbout(st);
+                }, [], 'done');
+
+            tl.add(heroIntro(st).paused(false), 'reveal');
+
+            return tl;
+        },
+
+        a(st, opts) {
+            const u = st.u;
+            const W = st.vp.clientWidth;
+            const H = st.vp.clientHeight;
+            const RATIO = 222 / 240;
+            st.splash.innerHTML = `
+                <div class="a-bg"></div>
+                <div class="a-bot">${abot({ off: true })}</div>
+                <p class="a-word">${words("Aufar's Portfolio")}</p>`;
+            prepareHero(st);
+
+            const bot = q(st.splash, '.a-bot');
+            const svg = q(bot, 'svg');
+            const word = q(st.splash, '.a-word');
+            const bg = q(st.splash, '.a-bg');
+
+            // Centre size, and the size Abot lands at; the copy is rendered at
+            // the larger of the two so it only ever scales down (stays sharp).
+            const centreH = (st.device === 'mobile' ? 150 : 208) * u;
+            const centreW = centreH / RATIO;
+            const heroW = box(st, st.heroBot).w;
+            const renderW = Math.max(centreW, heroW);
+            const c = { x: W / 2, y: H * 0.44 };
+            const from = { x: c.x - centreW / 2, y: c.y - centreH / 2, s: centreW / renderW };
+            gsap.set(bot, { width: renderW, x: from.x, y: from.y, scale: from.s, transformOrigin: '0 0' });
+            gsap.set(word, { top: c.y + centreH / 2 + 22 * u });
+
+            let to = null;
+            const flight = { p: 0 };
+            const ARC = 60 * u;
+            const draw = () => {
+                const p = flight.p;
+                gsap.set(bot, {
+                    x: gsap.utils.interpolate(from.x, to.x, p),
+                    y: gsap.utils.interpolate(from.y, to.y, p) - ARC * Math.sin(Math.PI * p),
+                    scale: gsap.utils.interpolate(from.s, to.s, p),
+                    rotation: -6 * Math.sin(Math.PI * p),
+                });
+            };
+
+            const part = (name) => qa(svg, `[data-part="${name}"]`);
+            const tl = gsap.timeline();
+
+            tl.fromTo(bot, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0)
+                .from(part('body'), { y: 14, duration: 0.45 }, 0)
+                .from(part('shadow'), { scaleX: 0.6, svgOrigin: '120 207', duration: 0.45 }, 0)
+                .from(qa(word, '.w'), { yPercent: 110, stagger: 0.06, duration: 0.5 }, 0.2)
+                // Boot: the belt lights come on one by one (in the app the
+                // last one waits for fonts + the hero to be ready).
+                .to(part('belt-off'), { opacity: 0, duration: 0.16, stagger: 0.14 }, 0.25)
+                .fromTo(part('halo'), { scale: 1, opacity: 0.9 }, { scale: 2.4, opacity: 0, svgOrigin: '120 8', duration: 0.5 }, 0.55)
+                // Visor flickers on: plain sets, like the typing effect (no ease).
+                .set(part('visor-off'), { opacity: 0.2 }, 0.58)
+                .set(part('visor-off'), { opacity: 0.6 }, 0.62)
+                .set(part('visor-off'), { opacity: 0 }, 0.68)
+                .fromTo(part('eyes'), { scaleY: 0.12 }, { scaleY: 1, svgOrigin: '120 92', duration: 0.22 }, 0.7)
+                .call(() => opts.hash && landOnAbout(st, { showMini: false }), [], 0.9)
+                .addLabel('exit', 0.95)
+                .call(() => {
+                    // Where Abot lives now: the hero robot, or the corner after a hash landing.
+                    const target = box(st, st.away ? q(st.mini, '.abot') : st.heroBot);
+                    to = { x: target.x, y: target.y, s: target.w / renderW };
+                }, [], 'exit')
+                .to(word, { opacity: 0, y: -8 * u, duration: 0.2 }, 'exit')
+                .to(flight, { p: 1, duration: 0.6, onUpdate: draw }, 'exit')
+                .fromTo(
+                    bg,
+                    { clipPath: () => circle(Math.hypot(W, H) * 1.05, centre({ ...to, w: renderW * to.s, h: renderW * to.s * RATIO })) },
+                    {
+                        clipPath: () => circle(0, centre({ ...to, w: renderW * to.s, h: renderW * to.s * RATIO })),
+                        duration: 0.6,
+                        immediateRender: false,
+                    },
+                    'exit',
+                )
+                .addLabel('reveal', 'exit+=0.1')
+                .addLabel('done', 'exit+=0.6')
+                .call(() => {
+                    // Hand-over in one frame: the real robot appears, the copy goes.
+                    st.splash.style.display = 'none';
+                    if (st.away) {
+                        gsap.set(st.mini, { visibility: 'visible' });
+                        wave(q(st.mini, '.abot'));
+                    } else {
+                        gsap.set(st.heroBot, { opacity: 1 });
+                        wave(st.heroBot);
+                    }
+                }, [], 'done');
+
+            tl.add(heroIntro(st, { pop: false }).paused(false), 'reveal');
+
+            return tl;
+        },
+
+        b(st, opts) {
+            const u = st.u;
+            const W = st.vp.clientWidth;
+            const H = st.vp.clientHeight;
+            const id = `b${++uid}`;
+
+            // Camera: viewBox units per pixel so Abot is ~30% of the height.
+            const k = 222 / (H * 0.3);
+            const w0 = W * k;
+            const h0 = H * k;
+            const c0 = { x: 120, y: 105 + 0.07 * h0 };
+            const visorC = { x: 120, y: 92 };
+            // Zoomed in until the capsule's straight part covers the screen.
+            const sEnd = Math.max(h0 / 2 / 20, w0 / 2 / 32) * 1.1;
+            const cam = { p: 0 };
+            const viewBox = () => {
+                const s = Math.exp(cam.p * Math.log(sEnd));
+                const cx = visorC.x - ((visorC.x - c0.x) * (1 - cam.p)) / s;
+                const cy = visorC.y - ((visorC.y - c0.y) * (1 - cam.p)) / s;
+
+                return `${cx - w0 / s / 2} ${cy - h0 / s / 2} ${w0 / s} ${h0 / s}`;
+            };
+
+            st.splash.innerHTML = `
+<svg class="b-svg" viewBox="${viewBox()}" aria-hidden="true">
+    <defs>
+        <clipPath id="${id}-l"><path d="${SPLIT_L}" /></clipPath>
+        <clipPath id="${id}-r"><path d="${SPLIT_R}" /></clipPath>
+        <clipPath id="${id}-rise"><rect data-part="rise" x="-40" y="216" width="320" height="0" /></clipPath>
+    </defs>
+    <path class="fill-background" fill-rule="evenodd" d="M-99999 -99999 H99999 V99999 H-99999 Z ${CAPSULE}" />
+    <path data-part="plug" class="fill-background" d="${CAPSULE}" />
+    <ellipse cx="120" cy="207" rx="106" ry="5" class="fill-foreground" fill-opacity="0.1" />
+    <g clip-path="url(#${id}-rise)">
+        ${antenna()}
+        <ellipse cx="50" cy="194" rx="42" ry="10" class="fill-primary" />
+        <ellipse cx="190" cy="194" rx="42" ry="10" class="fill-primary" />
+        <path d="${SIL} ${CAPSULE}" fill-rule="evenodd" clip-path="url(#${id}-l)" class="fill-card" />
+        <path d="${SIL} ${CAPSULE}" fill-rule="evenodd" clip-path="url(#${id}-r)" class="fill-primary" />
+        ${arms()}
+        ${belt()}
+        <g data-part="glass">
+            <rect x="68" y="72" width="104" height="40" rx="20" class="fill-primary" />
+            ${eyes()}
+        </g>
+        <rect x="68" y="72" width="104" height="40" rx="20" stroke-width="5" class="fill-none stroke-card" />
+    </g>
+    <path data-part="outline" d="${SIL}" stroke-width="3" stroke-linejoin="round" class="fill-none stroke-primary" />
+</svg>
+<p class="b-word">${words("Aufar's Portfolio")}</p>`;
+            prepareHero(st);
+
+            const svg = q(st.splash, 'svg');
+            const part = (name) => q(svg, `[data-part="${name}"]`);
+            const outline = part('outline');
+            const length = outline.getTotalLength();
+            const word = q(st.splash, '.b-word');
+            gsap.set(outline, { strokeDasharray: length, strokeDashoffset: length });
+            gsap.set(word, { top: H * 0.5 + (222 / k) * 0.5 - 0.07 * H + 26 * u });
+
+            const tl = gsap.timeline();
+
+            tl.to(outline, { strokeDashoffset: 0, duration: 0.55 }, 0)
+                .to(part('rise'), { attr: { y: -14, height: 230 }, duration: 0.45 }, 0.3)
+                .set(part('plug'), { opacity: 0 }, 0.8)
+                .fromTo(part('eyes'), { scaleY: 0.1 }, { scaleY: 1, svgOrigin: '120 92', duration: 0.2 }, 0.62)
+                .from(qa(word, '.w'), { yPercent: 110, stagger: 0.06, duration: 0.5 }, 0.35)
+                .call(() => opts.hash && landOnAbout(st), [], 0.85)
+                .addLabel('exit', 0.9)
+                .to(word, { opacity: 0, y: -8 * u, duration: 0.2 }, 'exit')
+                .to(part('eyes'), { scaleY: 0.1, svgOrigin: '120 92', duration: 0.1 }, 'exit')
+                .to(part('glass'), { opacity: 0, duration: 0.15 }, 'exit+=0.1')
+                .to(cam, { p: 1, duration: 0.6, onUpdate: () => svg.setAttribute('viewBox', viewBox()) }, 'exit+=0.1')
+                .addLabel('reveal', 'exit+=0.15')
+                .addLabel('done', 'exit+=0.7')
+                .call(() => (st.splash.style.display = 'none'), [], 'done');
+
+            tl.add(heroIntro(st).paused(false), 'reveal');
+
+            return tl;
+        },
+
+        d(st, opts) {
+            const u = st.u;
+            const W = st.vp.clientWidth;
+            const H = st.vp.clientHeight;
+            const RATIO = 222 / 240;
+            st.splash.innerHTML = `
+                <div class="d-sheet"></div>
+                <div class="c-shadow"></div>
+                <div class="d-flap"></div>
+                <div class="a-bot">${abot({ off: true, draw: true })}</div>`;
+            prepareHero(st);
+
+            const { fold, draw: drawFold } = sheetFold(st, q(st.splash, '.d-sheet'), q(st.splash, '.d-flap'), q(st.splash, '.c-shadow'));
+            const bot = q(st.splash, '.a-bot');
+            const svg = q(bot, 'svg');
+            const part = (name) => qa(svg, `[data-part="${name}"]`);
+
+            // As concept A: rendered at the larger size so it only shrinks.
+            const centreH = (st.device === 'mobile' ? 150 : 208) * u;
+            const centreW = centreH / RATIO;
+            const renderW = Math.max(centreW, box(st, st.heroBot).w);
+            const c = { x: W / 2, y: H * 0.47 };
+            const from = { x: c.x - centreW / 2, y: c.y - centreH / 2, s: centreW / renderW };
+            gsap.set(bot, { width: renderW, x: from.x, y: from.y, scale: from.s, transformOrigin: '0 0' });
+
+            const [outline] = part('outline');
+            const length = outline.getTotalLength();
+            gsap.set(outline, { strokeDasharray: length, strokeDashoffset: length });
+
+            let to = null;
+            const flight = { p: 0 };
+            const ARC = 60 * u;
+            const draw = () => {
+                const p = flight.p;
+                gsap.set(bot, {
+                    x: gsap.utils.interpolate(from.x, to.x, p),
+                    y: gsap.utils.interpolate(from.y, to.y, p) - ARC * Math.sin(Math.PI * p),
+                    scale: gsap.utils.interpolate(from.s, to.s, p),
+                    rotation: -6 * Math.sin(Math.PI * p),
+                });
+            };
+
+            const tl = gsap.timeline();
+
+            // B: the A is drawn as a line, then fills from the bottom (still unlit).
+            tl.to(outline, { strokeDashoffset: 0, duration: 0.45 }, 0)
+                .to(part('rise'), { attr: { y: -14, height: 230 }, duration: 0.4 }, 0.25)
+                .from(part('shadow'), { scaleX: 0.6, opacity: 0, svgOrigin: '120 207', duration: 0.4 }, 0.25)
+                // The line hands over to the body, so the landed copy matches the hero robot.
+                .to(outline, { opacity: 0, duration: 0.2 }, 0.6)
+                // A: boot (belt lights = status; in the app the last one waits for "ready").
+                .to(part('belt-off'), { opacity: 0, duration: 0.14, stagger: 0.12 }, 0.45)
+                .fromTo(part('halo'), { scale: 1, opacity: 0.9 }, { scale: 2.4, opacity: 0, svgOrigin: '120 8', duration: 0.5 }, 0.6)
+                .set(part('visor-off'), { opacity: 0.2 }, 0.62)
+                .set(part('visor-off'), { opacity: 0.6 }, 0.66)
+                .set(part('visor-off'), { opacity: 0 }, 0.7)
+                .fromTo(part('eyes'), { scaleY: 0.12 }, { scaleY: 1, svgOrigin: '120 92', duration: 0.18 }, 0.7)
+                .call(() => opts.hash && landOnAbout(st, { showMini: false }), [], 0.85)
+                .addLabel('exit', 0.9)
+                .call(() => {
+                    const target = box(st, st.away ? q(st.mini, '.abot') : st.heroBot);
+                    to = { x: target.x, y: target.y, s: target.w / renderW };
+                }, [], 'exit')
+                // C: the sheet folds away while A: Abot flies to where it lives.
+                .to(fold, { p: 1, duration: 0.6, ease: 'power2.inOut', onUpdate: drawFold }, 'exit')
+                .to(flight, { p: 1, duration: 0.6, onUpdate: draw }, 'exit')
+                .addLabel('reveal', 'exit+=0.1')
+                .addLabel('done', 'exit+=0.6')
+                .call(() => {
+                    st.splash.style.display = 'none';
+                    if (st.away) {
+                        gsap.set(st.mini, { visibility: 'visible' });
+                        wave(q(st.mini, '.abot'));
+                    } else {
+                        gsap.set(st.heroBot, { opacity: 1 });
+                        wave(st.heroBot);
+                    }
+                }, [], 'done');
+
+            tl.add(heroIntro(st, { pop: false }).paused(false), 'reveal');
+
+            return tl;
+        },
+
+        c(st, opts) {
+            const u = st.u;
+            st.splash.innerHTML = `
+                <div class="c-sheet"><p class="c-word">${words("Aufar's")}<br />${words('Portfolio')}<span class="m sub"><span class="w">Muammar Aufar Prasetya</span></span></p></div>
+                <div class="c-shadow"></div>
+                <div class="c-flap"></div>`;
+            prepareHero(st);
+
+            const sheet = q(st.splash, '.c-sheet');
+            const { fold, draw: drawFold } = sheetFold(st, sheet, q(st.splash, '.c-flap'), q(st.splash, '.c-shadow'));
+
+            const tl = gsap.timeline();
+
+            tl.from(qa(sheet, '.w'), { yPercent: 110, stagger: 0.08, duration: 0.5 }, 0.05)
+                .call(() => opts.hash && landOnAbout(st), [], 0.6)
+                .addLabel('exit', 0.65)
+                .to(q(sheet, '.c-word'), { opacity: 0, y: -10 * u, duration: 0.2 }, 'exit')
+                // Same curve as a card turn by button (Decision #5 exception).
+                .to(fold, { p: 1, duration: 0.6, ease: 'power2.inOut', onUpdate: drawFold }, 'exit+=0.05')
+                .addLabel('reveal', 'exit+=0.2')
+                .addLabel('done', 'exit+=0.65')
+                .call(() => (st.splash.style.display = 'none'), [], 'done');
+
+            tl.add(heroIntro(st).paused(false), 'reveal');
+
+            return tl;
+        },
+    };
+
+    /* ---------- Page wiring ---------- */
+
+    const state = new Map();
+
+    function setupConcept(section) {
+        const key = section.dataset.concept;
+        section.insertAdjacentHTML(
+            'beforeend',
+            `
+            <div class="controls">
+                <button type="button" class="replay">Putar ulang</button>
+                <label><input type="checkbox" data-opt="dark" /> Dark</label>
+                <label><input type="checkbox" data-opt="hash" /> Buka via /#about</label>
+                <label><input type="checkbox" data-opt="slow" /> Lambat 0.25×</label>
+                <span class="readout" aria-live="off">t = 0.00 s</span>
+            </div>
+            <div class="track" aria-hidden="true"></div>
+            <p class="legend">Abu-abu: splash (scroll terkunci) · biru: intro hero (di-nest di <code>reveal</code>) · merah: posisi sekarang.</p>
+            <div class="stages">
+                <div><div class="stage desktop"></div><p class="stage-label">Desktop 1280×800</p></div>
+                <div><div class="stage mobile"></div><p class="stage-label">Mobile 375×750</p></div>
+            </div>`,
+        );
+        const s = { key, section, timelines: [], played: false };
+        state.set(section, s);
+
+        q(section, '.replay').addEventListener('click', () => play(section));
+        qa(section, '[data-opt]').forEach((input) =>
+            input.addEventListener('change', () => {
+                if (input.dataset.opt === 'slow') {
+                    s.timelines.forEach((tl) => tl.timeScale(input.checked ? 0.25 : 1));
+                } else {
+                    play(section);
+                }
+            }),
+        );
+    }
+
+    function opt(section, name) {
+        return q(section, `[data-opt="${name}"]`).checked;
+    }
+
+    function drawTrack(section, tl) {
+        const track = q(section, '.track');
+        const done = tl.labels.done;
+        const reveal = tl.labels.reveal;
+        const total = Math.max(tl.duration(), 3.6);
+        const pc = (t) => `${(t / total) * 100}%`;
+        track.innerHTML = `
+            <div class="seg splash" style="left:0;width:${pc(done)}"></div>
+            <div class="seg hero" style="left:${pc(reveal)};width:${pc(tl.duration() - reveal)}"></div>
+            ${['exit', 'reveal', 'done']
+                .map((l) => `<div class="tick" style="left:${pc(tl.labels[l])}"><span>${l} ${tl.labels[l].toFixed(2)}s</span></div>`)
+                .join('')}
+            <div class="cursor" style="left:0"></div>`;
+
+        return { cursor: q(track, '.cursor'), total };
+    }
+
+    function play(section) {
+        const s = state.get(section);
+        s.timelines.forEach((tl) => tl.kill());
+        gsap.ticker.remove(s.tick);
+        s.played = true;
+
+        const dark = opt(section, 'dark');
+        const hash = opt(section, 'hash');
+        const slow = opt(section, 'slow');
+
+        s.timelines = qa(section, '.stage').map((host) => {
+            host.classList.toggle('theme-dark', dark);
+            host.classList.toggle('theme-light', !dark);
+            const st = makeStage(host, host.classList.contains('mobile') ? 'mobile' : 'desktop');
+
+            return CONCEPTS[s.key](st, { hash }).timeScale(slow ? 0.25 : 1);
+        });
+
+        const main = s.timelines[0];
+        const { cursor, total } = drawTrack(section, main);
+        const readout = q(section, '.readout');
+        const tick = () => {
+            if (main.progress() === 1) {
+                gsap.ticker.remove(tick);
+            }
+            const t = main.time();
+            readout.textContent = `t = ${t.toFixed(2)} s · terkunci sampai ${main.labels.done.toFixed(2)} s`;
+            cursor.style.left = `${(Math.min(t, total) / total) * 100}%`;
+        };
+        s.tick = tick;
+        gsap.ticker.add(tick);
+    }
+
+    const sections = qa(document, '.concept');
+    sections.forEach(setupConcept);
+
+    q(document, '[data-all]').addEventListener('click', () => sections.forEach(play));
+    qa(document, '[data-global]').forEach((input) =>
+        input.addEventListener('change', () => {
+            sections.forEach((section) => {
+                q(section, `[data-opt="${input.dataset.global}"]`).checked = input.checked;
+            });
+            if (input.dataset.global === 'dark') {
+                document.body.classList.toggle('theme-dark', input.checked);
+                document.body.classList.toggle('theme-light', !input.checked);
+                sections.forEach(play);
+            } else {
+                sections.forEach((section) =>
+                    state.get(section).timelines.forEach((tl) => tl.timeScale(input.checked ? 0.25 : 1)),
+                );
+            }
+        }),
+    );
+
+    // Each concept plays the first time it scrolls into view.
+    document.fonts.ready.then(() => {
+        const io = new IntersectionObserver(
+            (entries) =>
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting && !state.get(entry.target).played) {
+                        play(entry.target);
+                    }
+                }),
+            { threshold: 0.35 },
+        );
+        sections.forEach((section) => io.observe(section));
+    });
+})();
+</script>
+</body>
+</html>

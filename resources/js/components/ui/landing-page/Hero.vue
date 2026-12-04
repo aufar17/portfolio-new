@@ -1,10 +1,23 @@
 <script setup lang="ts">
 import { ArrowRight, ChevronDown, Medal } from 'lucide-vue-next';
-import { computed, inject, nextTick, ref, watch } from 'vue';
+import {
+    computed,
+    inject,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 import BotDialog from '@/components/site/BotDialog.vue';
 import HeroBot from '@/components/site/HeroBot.vue';
 import { gsap, releaseTransforms, ScrollTrigger } from '@/motion/gsap';
-import { discardHeroIntro, playHeroIntro } from '@/motion/intro';
+import {
+    discardHeroIntro,
+    isSplashExpected,
+    playHeroIntro,
+    setIntroLanding,
+} from '@/motion/intro';
 import { splitLines, whenFontsReady } from '@/motion/split';
 import { useMotion } from '@/motion/useMotion';
 import { ABOT_STATE } from '@/script/landingPage/abotState';
@@ -46,6 +59,17 @@ watch(away, (gone, was) => {
         bot.value?.gesture('hop');
     }
 });
+
+// The splash's Abot lands on the hero robot, which then takes over.
+let removeLanding: (() => void) | undefined;
+onMounted(() => {
+    removeLanding = setIntroLanding('hero', {
+        figure: () => botWrap.value?.querySelector('svg'),
+        active: () => !away.value,
+        arrive: (seen) => bot.value?.arrive(seen),
+    });
+});
+onBeforeUnmount(() => removeLanding?.());
 
 const onBotClick = botClickHandler({
     isOpen: () => dialogOpen.value,
@@ -138,7 +162,10 @@ useMotion(section, ({ reduce, desktop }, context) => {
     gsap.set([greeting.value, desc.value], { opacity: 0, y: 16 });
     gsap.set([roleItems, ctaItems], { opacity: 0, y: 12 });
     gsap.set(hint.value, { opacity: 0 });
-    bot.value?.prepare();
+    // With a splash, its Abot flies in to take the robot's place instead of
+    // the robot popping in.
+    const handOver = isSplashExpected();
+    bot.value?.prepare(handOver);
 
     let timeline: gsap.core.Timeline | undefined;
 
@@ -172,7 +199,7 @@ useMotion(section, ({ reduce, desktop }, context) => {
             .to(hint.value, { opacity: 1, duration: 0.6 }, '-=0.3');
 
         // Added last so its longer wave doesn't push the relative text positions.
-        bot.value?.enter(timeline, 0);
+        bot.value?.enter(timeline, 0, handOver);
         playHeroIntro(timeline);
     });
 
