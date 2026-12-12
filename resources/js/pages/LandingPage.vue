@@ -56,6 +56,7 @@ const abotState = reactive({
     contactOpen: false,
     heroDialogOpen: false,
     heroAway: false,
+    heroGreeted: false,
 });
 watch(isContactOpen, (open) => (abotState.contactOpen = open));
 provide(ABOT_STATE, abotState);

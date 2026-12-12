@@ -72,9 +72,12 @@ watch(active, (index) => {
     <div
         ref="root"
         data-abot-quiet
-        class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14"
+        class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 short:grid-cols-2 short:gap-8"
     >
-        <div ref="panel" class="order-last flex flex-col gap-8 lg:order-none">
+        <div
+            ref="panel"
+            class="order-last flex flex-col gap-8 lg:order-none short:order-none short:gap-5"
+        >
             <!-- Every block shares one cell, so the panel is as tall as the
                  longest one and never jumps when the item changes -->
             <div class="grid">
@@ -139,14 +142,15 @@ watch(active, (index) => {
             <p class="sr-only" aria-live="polite">{{ announcement }}</p>
         </div>
 
-        <!-- Front card on top before JS stacks the cards -->
+        <!-- Front card on top before JS stacks the cards. The width is capped
+             by the viewport height so a whole card fits on short screens. -->
         <div
             ref="stack"
             role="region"
             aria-roledescription="carousel"
             :aria-label="label"
             tabindex="0"
-            class="relative grid rounded-3xl pt-6 focus-ring md:pt-10 [&>[data-deck-card]:first-child]:z-10"
+            class="relative mx-auto grid w-full max-w-[max(18rem,calc((100svh-11rem)*1.6))] rounded-3xl pt-6 focus-ring md:pt-10 [&>[data-deck-card]:first-child]:z-10"
             @keydown="onKeydown"
             @click.capture="onClickCapture"
         >

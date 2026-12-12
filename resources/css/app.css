@@ -12,6 +12,8 @@
 @source '../../storage/framework/views/*.php';
 
 @custom-variant dark (&:is(.dark *));
+/* Phones held sideways and other short, wide screens */
+@custom-variant short (@media (orientation: landscape) and (max-height: 35rem));
 
 @theme inline {
     --font-sans:

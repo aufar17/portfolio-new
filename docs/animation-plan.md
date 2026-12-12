@@ -1,6 +1,6 @@
 # Rencana Refactor Animasi (Motion) — Portfolio
 
-Status: tahap 1–8 **selesai**. **Revisi R1–R8 (§4) selesai** (2026-10-26). **Revisi 2 (R9–R14, §5) selesai** (2026-10-26). **Revisi 3 (R15–R20, §6) selesai** (2026-10-27): R15 selesai. R16 dikerjakan lalu **dicabut atas permintaan user**: semua transisi antar-section dihapus dari landing. R17–R20 selesai. Delapan file transisi yang tak terpakai menunggu keputusan hapus/simpan (lihat R16). **Revisi 4 (R21 splash screen, §7)**: rencana + pratinjau `docs/splash-variants.html` selesai (2026-10-31). Pertanyaan dijawab (2026-11-01): campuran semua konsep, disetujui. Implementasi campuran lalu **diganti R21b "luar angkasa"** atas permintaan user, **selesai dan teruji** (lihat §7 R21b).
+Status: tahap 1–8 **selesai**. **Revisi R1–R8 (§4) selesai** (2026-10-26). **Revisi 2 (R9–R14, §5) selesai** (2026-10-26). **Revisi 3 (R15–R20, §6) selesai** (2026-10-27): R15 selesai. R16 dikerjakan lalu **dicabut atas permintaan user**: semua transisi antar-section dihapus dari landing. R17–R20 selesai. Delapan file transisi yang tak terpakai menunggu keputusan hapus/simpan (lihat R16). **Revisi 4 (R21 splash screen, §7)**: rencana + pratinjau `docs/splash-variants.html` selesai (2026-10-31). Pertanyaan dijawab (2026-11-01): campuran semua konsep, disetujui. Implementasi campuran lalu **diganti R21b "luar angkasa"** atas permintaan user, **selesai dan teruji** (lihat §7 R21b). **Revisi 5 (R22 Work/Education explorer, R23 responsif, R24 accordion mobile, R25 Abot bicara sendiri, §8) selesai** (2026-12-12).
 Branch kerja: `adjustment-design`.
 
 ---
@@ -1675,3 +1675,51 @@ Uji ulang di build (profil baru), tanpa error console dan tanpa elemen hero di o
 - **Durasi**: nominal **3.05 detik**; di headless terkunci 3.2–3.4 detik.
 
 Pratinjau `docs/splash-variants.html` **belum** memuat rasi A (masih versi penerbangan tanpa identitas); acuannya kode di `SplashScreen.vue`.
+
+---
+
+## 8. Revisi 5 (2026-12-12)
+
+Permintaan user: (1) Work/Education berformat "riwayat di kiri, detail di kanan" seperti gambar contoh; (2) responsif di semua rasio layar, termasuk Abot dan elemen lain.
+
+### [x] R22 — Work/Education: daftar riwayat + panel detail
+
+- **`site/ExperienceExplorer.vue`** (baru) menggantikan `site/Timeline.vue` (dihapus; rail zigzag Tahap 3 tidak dipakai lagi). Pola WAI-ARIA tabs: daftar = `tablist`, panel = `tabpanel`; panah atas/bawah/kiri/kanan, Home, End; roving tabindex.
+- **lg+**: kolom kiri 5fr (tidak sticky, dicabut atas permintaan user) berisi entri (instansi + "peran · periode", titik merah untuk entri yang masih berjalan); kolom kanan 7fr kartu `surface-glass` berisi heading (role/major), badge **Current**, nama instansi, grid fakta (Employment/Degree, Period, Duration) dan deskripsi.
+- **< lg**: ~~baris geser horizontal di atas panel~~ → diganti accordion di R24 (terlalu sempit).
+- Satu indikator (`bg-card` + garis `bg-primary`: kiri di lg, bawah di mobile) bergeser ke entri aktif lewat transisi CSS `translate/width/height` (mati saat reduce). Isi panel berganti dengan `<Transition mode="out-in">` lalu `ScrollTrigger.refresh()`.
+- Entrance lewat `useMotion`: entri stagger (x −20 desktop / 16 mobile), indikator fade, panel fade-up; sekali, `top 80%`; reduce = tanpa tween.
+- Data (`script/landingPage/about.ts`): diurutkan `start` terbaru dulu (backend mengurutkan `created_at`); durasi dihitung inklusif ("Dec 2024 — Dec 2025" = 1 yr 1 mo, tahun saja = selisih tahun, terbuka = sampai sekarang); nilai kosong/`-` tidak ditampilkan; deskripsi dipecah per baris: baris berawalan `-`, `*`, `•`, `1.` jadi bullet, lainnya paragraf (paragraf pertama lebih besar). Backend tidak diubah.
+- `SegmentedControl` dapat `count` opsional → badge jumlah di tab Work/Education.
+
+### [x] R23 — Responsif
+
+Diukur dulu dengan screenshot CDP di 1440×900, 1024×768, 768×1024, 844×390, 390×844, 360×640 (tidak ada overflow horizontal; masalahnya tata letak):
+
+- **Navbar**: menu penuh baru tampil di ≥ lg (di 768 pill "Home" menimpa logo). Di bawah lg hamburger; menu mobile 2 kolom mulai sm, tinggi dibatasi layar dan bisa digulir.
+- **Varian `short`** (`app.css`: `@media (orientation: landscape) and (max-height: 35rem)`) untuk HP miring: hero dua kolom (teks kiri, Abot kanan `h-32`), tipografi & jarak dirapatkan, petunjuk scroll disembunyikan → seluruh hero muat di 390px. Showcase Projects/Achievements juga dua kolom di `short`.
+- **Showcase**: lebar tumpukan gambar dibatasi `max(18rem, (100svh − 11rem) × 1.6)` sehingga satu kartu 16/10 selalu muat di layar pendek.
+- **About**: ID card + bio berdampingan mulai md (sebelumnya lg).
+- **Skills**: tile `flex-wrap justify-center` dengan lebar tetap (3 / 4 kolom / `w-32`), tidak lagi rata kiri saat item sedikit.
+- **Footer**: di bawah lg nama, link, versi ditumpuk terpusat (sebelumnya disembunyikan di mobile dan nav `absolute` menabrak nama di md); lg grid 3 kolom.
+
+Verifikasi (build produksi, Chromium headless, skrip CDP): tanpa overflow horizontal di semua ukuran di atas + 1920×1080 dan halaman daftar/detail; klik entri, panah atas, ganti tab Education benar (`aria-selected`, fokus, indikator); reduce: 0 elemen explorer di opacity < 1; light & dark; tanpa error console.
+
+### [x] R24 — Work/Education di mobile: accordion timeline
+
+Feedback user: baris geser horizontal terlalu sempit. Di bawah lg sekarang **accordion vertikal di atas rail timeline**:
+
+- Tiap entri = kartu dengan trigger `<h3><button aria-expanded aria-controls>`: instansi + badge **Current**, role/jurusan (`text-primary-strong`), periode, dan tombol chevron bulat (`bg-primary` saat terbuka). Isi (fakta + deskripsi, `ExperienceDetail compact`) dibuka di tempat dengan transisi `grid-template-rows 0fr → 1fr` (tinggi asli konten, mati saat reduce), region `inert` saat tertutup, `ScrollTrigger.refresh()` setelah transisi.
+- Entri terbaru terbuka di awal; beberapa entri boleh terbuka sekaligus, jadi membuka entri bawah tidak menggeser yang sedang dibaca.
+- Rail gradien di kiri tergambar (`scaleY`) saat entrance; titik terisi saat entri terbuka, merah untuk entri yang masih berjalan.
+- Mobile/desktop dipisah lewat CSS (`lg:hidden` / `hidden lg:grid`), bukan `useMediaQuery`, karena SSR Inertia aktif. Detail dipindah ke **`site/ExperienceDetail.vue`** (dipakai panel desktop dan accordion).
+
+### [x] R25 — Abot bicara tanpa diklik
+
+Sebelumnya: Abot hero hanya bicara saat diklik; Abot mini pertama setelah 8 detik di luar hero, lalu tiap 35–45 detik, maksimal 4/sesi, isinya mengulang perkenalan.
+
+- **Abot mini** (`abotBubble.ts`): pertama setelah **5 detik**, lalu tiap **15–22 detik**, tampil 6 detik, maksimal **15/sesi** (X tetap menghentikan). Kunci storage naik ke `v2` (+ daftar `said`).
+- **Isi sesuai section** (`SECTION_TIPS` + `nextBubbleLine`): bubble pertama = sapaan jam lokal, lalu tips untuk section di tengah layar (About, Projects, Achievements, `end` di dasar halaman) yang belum diucapkan, lalu baris perkenalan yang belum diucapkan; setelah habis, bergiliran. Bila Abot hero sudah menyapa (`AbotState.heroGreeted`), sapaan dilewati. Tiap bubble disertai `nod`/`wave` (kecuali reduce).
+- **Abot hero** (`Hero.vue`): **sekali per muat halaman** (flag di `<script>` modul: reload menyapa lagi, kembali lewat link Inertia tidak), **1.5 detik** setelah intro selesai dengan hero terlihat dan tanpa dialog/modal terbuka, dialog perkenalan dibuka sendiri; klik Abot lebih dulu juga menandainya. _Awalnya sekali per sesi + jeda 4 detik; user melapor tidak menyapa setelah ±10 detik (dengan splash totalnya ±11–12 detik, dan reload di tab yang sama tidak menyapa lagi). Sekarang ±6.5 detik dengan splash, ±4 detik tanpa splash (diukur di build, 1366×768)._ **Hanya ≥ lg**: di bawah lg dialog berada di bawah robot dan menutupi nama, jadi di mobile Abot mini yang bicara sendiri.
+
+Verifikasi (build, CDP): 1280 light — dialog hero terbuka sendiri ±5 detik setelah halaman siap, bubble mini di Projects 5 detik → tips Projects, berikutnya ±20 detik → tips kedua; 390 dark — hero tidak membuka sendiri, bubble 1 = sapaan, bubble 2 = tips; 1280 reduce sama tanpa gerak; accordion 390 light/dark: buka/tutup, `aria-expanded`, tinggi region 0 ↔ isi, tab Education; desktop tabs tetap lolos; tanpa error console.

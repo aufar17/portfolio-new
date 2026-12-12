@@ -1,3 +1,10 @@
+<script lang="ts">
+// Module scope outlives the component, so coming back to the landing page
+// through an in-site link doesn't greet again; a reload does. Only ever set
+// in the browser.
+let greetedThisLoad = false;
+</script>
+
 <script setup lang="ts">
 import { ArrowRight, ChevronDown, Medal } from 'lucide-vue-next';
 import {
@@ -46,6 +53,7 @@ const abot = inject(ABOT_STATE, null);
 watch(dialogOpen, (open) => {
     if (abot) {
         abot.heroDialogOpen = open;
+        abot.heroGreeted ||= open;
     }
 });
 
@@ -71,18 +79,24 @@ onMounted(() => {
 });
 onBeforeUnmount(() => removeLanding?.());
 
+/** Opens the dialog on its first page, with a fresh local hour. */
+const startDialog = () => {
+    readHour();
+    nextTick(() => dialog.value?.advance());
+};
+
 const onBotClick = botClickHandler({
     isOpen: () => dialogOpen.value,
     advance: () => {
+        stopAutoTalk(true);
+
         if (dialogOpen.value) {
             dialog.value?.advance();
 
             return;
         }
 
-        // A fresh hour, and its pages passed down, before the first page.
-        readHour();
-        nextTick(() => dialog.value?.advance());
+        startDialog();
     },
     react: () => {
         bot.value?.react();
@@ -115,6 +129,61 @@ const hint = ref<HTMLElement | null>(null);
 
 // The intro plays once; a later breakpoint change only rebuilds the parallax.
 let introPlayed = false;
+/** The intro is over (or never plays): Abot may start talking. */
+const introDone = ref(false);
+
+/* ---------- Abot greets on its own ---------- */
+
+// Once per page load, this many seconds after the intro with the hero in
+// view and nothing else open, Abot opens its dialog by itself instead of
+// waiting for a click. Only from lg, where the dialog sits above the robot:
+// below lg it would cover the name, so there the mini Abot does the
+// unprompted talking.
+const AUTO_TALK_AFTER = 1.5;
+const TICK = 0.5;
+
+let autoTalkTimer: ReturnType<typeof setInterval> | undefined;
+
+const stopAutoTalk = (remember: boolean) => {
+    clearInterval(autoTalkTimer);
+    autoTalkTimer = undefined;
+
+    if (remember) {
+        greetedThisLoad = true;
+    }
+};
+
+const heroInView = () => {
+    const box = section.value?.getBoundingClientRect();
+
+    return !!box && box.bottom > window.innerHeight * 0.6;
+};
+
+watch(introDone, (done) => {
+    if (!done || autoTalkTimer || greetedThisLoad) {
+        return;
+    }
+
+    let idle = 0;
+    autoTalkTimer = setInterval(() => {
+        const calm =
+            !dialogOpen.value &&
+            !away.value &&
+            !abot?.contactOpen &&
+            !document.hidden &&
+            window.matchMedia('(min-width: 1024px)').matches &&
+            heroInView();
+
+        idle = calm ? idle + TICK : 0;
+
+        if (idle >= AUTO_TALK_AFTER) {
+            stopAutoTalk(true);
+            startDialog();
+        }
+    }, TICK * 1000);
+});
+
+onBeforeUnmount(() => stopAutoTalk(false));
 
 useMotion(section, ({ reduce, desktop }, context) => {
     // The dialog belongs to the hero: close it once the hero is mostly gone.
@@ -126,6 +195,8 @@ useMotion(section, ({ reduce, desktop }, context) => {
     });
 
     if (reduce) {
+        introDone.value = true;
+
         return;
     }
 
@@ -175,6 +246,7 @@ useMotion(section, ({ reduce, desktop }, context) => {
         timeline = gsap.timeline({
             onComplete: () => {
                 introPlayed = true;
+                introDone.value = true;
                 split.revert();
                 // Give the chips and secondary CTA their CSS hover lift back.
                 releaseTransforms([roleItems, ctaItems]);
@@ -219,17 +291,23 @@ useMotion(section, ({ reduce, desktop }, context) => {
     <section
         id="home"
         ref="section"
-        class="relative container-page grid min-h-[100svh] content-center items-center gap-y-3 pt-24 pb-20 text-center sm:gap-y-4 sm:pt-28 lg:grid-cols-[1.15fr_0.85fr] lg:gap-x-12 lg:text-left"
+        class="relative container-page grid min-h-[100svh] content-center items-center gap-y-3 pt-24 pb-20 text-center sm:gap-y-4 sm:pt-28 lg:grid-cols-[1.15fr_0.85fr] lg:gap-x-12 lg:text-left short:grid-cols-[1.4fr_0.6fr] short:gap-x-8 short:pt-16 short:pb-6 short:text-left"
     >
-        <div ref="content" class="flex flex-col items-center lg:items-start">
+        <div
+            ref="content"
+            class="flex flex-col items-center lg:items-start short:items-start"
+        >
             <h1 class="max-w-5xl font-bold text-foreground">
                 <span
                     ref="greeting"
-                    class="block text-2xl sm:text-3xl md:text-4xl"
+                    class="block text-2xl sm:text-3xl md:text-4xl short:text-xl"
                 >
                     Hi, I'm
                 </span>
-                <span ref="name" class="mt-2 block text-display text-primary">
+                <span
+                    ref="name"
+                    class="mt-2 block text-display text-primary short:text-3xl"
+                >
                     {{ HERO_NAME }}
                 </span>
             </h1>
@@ -237,7 +315,7 @@ useMotion(section, ({ reduce, desktop }, context) => {
             <ul
                 v-if="roles.length"
                 ref="roleList"
-                class="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3 lg:justify-start"
+                class="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3 lg:justify-start short:mt-4 short:justify-start"
                 aria-label="Roles"
             >
                 <li
@@ -258,14 +336,14 @@ useMotion(section, ({ reduce, desktop }, context) => {
 
             <p
                 ref="desc"
-                class="mt-6 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg"
+                class="mt-6 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg short:mt-3 short:text-sm"
             >
                 {{ personal.desc }}
             </p>
 
             <div
                 ref="ctas"
-                class="mt-10 flex flex-row items-center justify-center gap-3 lg:justify-start"
+                class="mt-10 flex flex-row flex-wrap items-center justify-center gap-3 lg:justify-start short:mt-5 short:justify-start"
             >
                 <!-- Buttons stay put on hover; only colour and their icons move -->
                 <a
@@ -296,7 +374,7 @@ useMotion(section, ({ reduce, desktop }, context) => {
         <div
             ref="botWrap"
             data-intro-target
-            class="relative order-first flex justify-center lg:order-none"
+            class="relative order-first flex justify-center lg:order-none short:order-none"
         >
             <HeroBot
                 ref="bot"
@@ -319,7 +397,7 @@ useMotion(section, ({ reduce, desktop }, context) => {
         <a
             ref="hint"
             href="#about"
-            class="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 rounded-full p-2 text-xs font-medium text-muted-foreground focus-ring transition-colors hover:text-foreground sm:flex"
+            class="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 rounded-full p-2 text-xs font-medium text-muted-foreground focus-ring transition-colors hover:text-foreground sm:flex short:hidden"
             aria-label="Scroll to About section"
         >
             <span

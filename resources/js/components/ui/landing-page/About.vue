@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import ExperienceExplorer from '@/components/site/ExperienceExplorer.vue';
 import IdCard from '@/components/site/IdCard.vue';
 import Reveal from '@/components/site/Reveal.vue';
 import SectionHeading from '@/components/site/SectionHeading.vue';
 import SegmentedControl from '@/components/site/SegmentedControl.vue';
-import Timeline from '@/components/site/Timeline.vue';
 import { ScrollTrigger } from '@/motion/gsap';
 import { UserAboutScript } from '@/script/landingPage/about';
 
@@ -38,7 +38,7 @@ const refreshScroll = () => ScrollTrigger.refresh();
         <SectionHeading eyebrow="Get to know me" title="About" highlight="Me" />
 
         <div
-            class="grid items-start gap-10 lg:grid-cols-[minmax(0,320px)_1fr] lg:gap-16"
+            class="grid items-start gap-10 md:grid-cols-[minmax(0,17rem)_1fr] md:gap-10 lg:grid-cols-[minmax(0,320px)_1fr] lg:gap-16"
         >
             <!-- ID card -->
             <Reveal class="mx-auto w-full max-w-[320px]">
@@ -52,7 +52,7 @@ const refreshScroll = () => ScrollTrigger.refresh();
             </Reveal>
 
             <!-- Bio + stats -->
-            <div class="flex flex-col gap-10">
+            <div class="flex flex-col gap-8 md:gap-10">
                 <Reveal :delay="0.1">
                     <p
                         class="text-base leading-relaxed text-pretty text-muted-foreground md:text-lg md:leading-relaxed"
@@ -86,7 +86,7 @@ const refreshScroll = () => ScrollTrigger.refresh();
 
         <!-- Work / Education -->
         <div class="mt-20 md:mt-28">
-            <Reveal class="mx-auto max-w-md">
+            <Reveal class="mx-auto max-w-sm lg:mx-0">
                 <SegmentedControl
                     id="about-tabs"
                     v-model="activeTab"
@@ -95,7 +95,7 @@ const refreshScroll = () => ScrollTrigger.refresh();
                 />
             </Reveal>
 
-            <div class="mx-auto mt-12 max-w-5xl">
+            <div class="mt-8 md:mt-10">
                 <Transition
                     mode="out-in"
                     enter-active-class="transition-opacity duration-200 ease-out-expo"
@@ -110,7 +110,8 @@ const refreshScroll = () => ScrollTrigger.refresh();
                         role="tabpanel"
                         :aria-labelledby="`about-tabs-tab-${activeTab}`"
                     >
-                        <Timeline
+                        <ExperienceExplorer
+                            :id="`about-${activeTab}`"
                             :items="
                                 activeTab === 'work'
                                     ? workItems

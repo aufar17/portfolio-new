@@ -246,12 +246,12 @@ useMotion(skillsBox, ({ reduce }) => {
                     >
                         <ul
                             v-if="activeTab === 'hard' && filteredSkills.length"
-                            class="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 md:gap-4 lg:grid-cols-7"
+                            class="flex flex-wrap justify-center gap-3 md:gap-4"
                         >
                             <li
                                 v-for="skill in filteredSkills"
                                 :key="skill.id"
-                                class="group flex flex-col items-center gap-3 rounded-2xl surface-tile px-2 py-5 text-center transition-[translate,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
+                                class="group flex w-[calc((100%-1.5rem)/3)] flex-col items-center gap-3 rounded-2xl surface-tile px-2 py-5 text-center transition-[translate,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated sm:w-[calc((100%-2.25rem)/4)] md:w-32"
                             >
                                 <span
                                     class="grid size-14 place-items-center rounded-xl bg-primary/5 p-2.5 ring-1 ring-primary/10 transition-transform duration-300 ease-out-expo group-hover:scale-110 sm:size-16"

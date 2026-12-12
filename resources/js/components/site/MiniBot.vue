@@ -29,7 +29,9 @@ import {
     bubbleDelay,
     bubbleLines,
     bubblesLeft,
+    freshBubbleState,
     loadBubbleState,
+    nextBubbleLine,
     saveBubbleState,
 } from '@/script/landingPage/abotBubble';
 import { ABOT_STATE } from '@/script/landingPage/abotState';
@@ -46,8 +48,8 @@ import { useLocalHour } from '@/script/landingPage/localHour';
  * bubble, and lands there; scrolling back into the hero flies it back. The
  * hero robot is hidden while Abot is away, so there is only ever one.
  *
- * Now and then it shows a small chat bubble with one of its dialog
- * lines (schedule in abotBubble.ts). The bubble stays away while the contact
+ * Every 15–22 s it shows a small chat bubble: a tip about the section in
+ * view, or one of its dialog lines (schedule and tips in abotBubble.ts). The bubble stays away while the contact
  * modal or a dialog is open, while the reader is busy with a showcase, tabs
  * or a form, and in a background tab. It is not a live region and never takes
  * focus; its X ends the bubbles for the session. Clicking Abot or the bubble
@@ -106,7 +108,7 @@ const BUSY = '[data-abot-quiet], input, textarea, select, [contenteditable]';
 const BUSY_FOR_MS = 4000;
 const TICK = 0.5;
 
-let schedule: BubbleState = { shown: 0, dismissed: false };
+let schedule: BubbleState = freshBubbleState();
 let waited = 0;
 let due: number = BUBBLE.firstAfter;
 let upFor = 0;
@@ -156,21 +158,55 @@ const type = async (line: string) => {
     });
 };
 
+/** The landing section across the middle of the screen, or `end` at the bottom. */
+const sectionInView = () => {
+    const doc = document.documentElement;
+
+    if (window.scrollY + window.innerHeight >= doc.scrollHeight - 48) {
+        return 'end';
+    }
+
+    const middle = window.innerHeight / 2;
+    const section = [
+        ...document.querySelectorAll<HTMLElement>('section[id]'),
+    ].find((el) => {
+        const box = el.getBoundingClientRect();
+
+        return box.top <= middle && box.bottom > middle;
+    });
+
+    return section?.id ?? null;
+};
+
 const showBubble = () => {
     readHour();
 
-    const line = lines.value[schedule.shown % lines.value.length];
+    const line = nextBubbleLine(
+        schedule,
+        sectionInView(),
+        lines.value,
+        !!shared?.heroGreeted,
+    );
 
     if (!line) {
         return;
     }
 
-    schedule = { ...schedule, shown: schedule.shown + 1 };
+    schedule = {
+        ...schedule,
+        shown: schedule.shown + 1,
+        said: [...new Set([...schedule.said, line])],
+    };
     saveBubbleState(schedule);
     bubble.value = line;
     upFor = 0;
     held = false;
     type(line);
+
+    // A little nod or wave so the eye catches the new line.
+    if (!prefersReducedMotion()) {
+        onPage(schedule.shown % 2 ? 'nod' : 'wave');
+    }
 };
 
 const hideBubble = () => {

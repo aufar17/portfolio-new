@@ -93,6 +93,12 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
                 aria-hidden="true"
             />
             <span class="relative">{{ option.label }}</span>
+            <span
+                v-if="option.count !== undefined"
+                class="relative grid h-5 min-w-5 place-items-center rounded-full border border-current/35 px-1 text-[0.6875rem] leading-none font-semibold tabular-nums"
+            >
+                {{ option.count }}
+            </span>
         </button>
     </div>
 </template>

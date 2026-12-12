@@ -201,7 +201,7 @@ useMotion(root, ({ reduce, desktop }) => {
     >
         <AbotFigure
             ref="figure"
-            class="block h-28 w-auto drop-shadow-[0_14px_24px_color-mix(in_oklab,var(--primary)_22%,transparent)] sm:h-32 md:h-36 lg:h-64 xl:h-72"
+            class="block h-28 w-auto drop-shadow-[0_14px_24px_color-mix(in_oklab,var(--primary)_22%,transparent)] sm:h-32 md:h-36 lg:h-64 xl:h-72 short:h-32"
         />
     </button>
 </template>

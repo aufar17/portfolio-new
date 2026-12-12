@@ -179,7 +179,7 @@ onKeyStroke('Escape', () => {
 });
 
 useEventListener('resize', () => {
-    if (window.innerWidth >= 768) {
+    if (window.innerWidth >= 1024) {
         isOpen.value = false;
     }
 });
@@ -196,7 +196,7 @@ useEventListener('resize', () => {
         <nav
             ref="nav"
             aria-label="Main"
-            class="mx-auto flex max-w-5xl items-center justify-between gap-4 rounded-full border py-2 pr-2 pl-3 [view-transition-name:site-header] transition-[background-color,border-color,box-shadow,backdrop-filter] duration-250 ease-out-expo sm:pl-4"
+            class="mx-auto flex max-w-5xl items-center justify-between gap-4 rounded-full border py-2 pr-2 pl-3 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-250 ease-out-expo [view-transition-name:site-header] sm:pl-4"
             :class="
                 isScrolled ? 'glass-nav' : 'border-transparent bg-transparent'
             "
@@ -214,7 +214,7 @@ useEventListener('resize', () => {
                 </span>
             </Link>
 
-            <div class="relative hidden md:block">
+            <div class="relative hidden lg:block">
                 <ul ref="list" class="flex items-center gap-1">
                     <li
                         v-for="item in mainNavItems"
@@ -267,7 +267,7 @@ useEventListener('resize', () => {
 
                 <button
                     type="button"
-                    class="grid size-10 place-items-center rounded-full text-foreground focus-ring transition-colors hover:bg-muted md:hidden"
+                    class="grid size-10 place-items-center rounded-full text-foreground focus-ring transition-colors hover:bg-muted lg:hidden"
                     :aria-expanded="isOpen"
                     aria-controls="mobile-menu"
                     :aria-label="isOpen ? 'Close menu' : 'Open menu'"
@@ -288,9 +288,9 @@ useEventListener('resize', () => {
             <div
                 v-if="isOpen"
                 id="mobile-menu"
-                class="mx-auto mt-2 max-w-5xl rounded-3xl glass-nav p-2 md:hidden"
+                class="mx-auto mt-2 max-h-[calc(100svh-var(--nav-h)-1rem)] max-w-5xl overflow-y-auto overscroll-contain rounded-3xl glass-nav p-2 lg:hidden"
             >
-                <ul class="flex flex-col gap-1">
+                <ul class="grid gap-1 sm:grid-cols-2">
                     <li v-for="item in mainNavItems" :key="item.title">
                         <component
                             :is="isLandingPage ? 'a' : Link"

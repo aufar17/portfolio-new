@@ -37,8 +37,11 @@ withDefaults(
         </div>
 
         <div class="relative w-full px-4 pt-8 pb-24 sm:pt-10 md:pb-10 lg:px-12">
-            <div class="hidden items-center justify-between md:flex">
-                <div class="text-left">
+            <!-- Stacked and centred below lg; name, links and version in one row from lg -->
+            <div
+                class="flex flex-col items-center gap-5 text-center lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8 lg:text-left"
+            >
+                <div>
                     <p class="text-lg font-semibold text-foreground">
                         Muammar Aufar Prasetya
                     </p>
@@ -47,12 +50,9 @@ withDefaults(
                     </p>
                 </div>
 
-                <nav
-                    aria-label="Footer"
-                    class="md:absolute md:left-1/2 md:-translate-x-1/2"
-                >
+                <nav aria-label="Footer">
                     <ul
-                        class="flex flex-wrap justify-center gap-6 text-sm font-medium"
+                        class="flex flex-wrap justify-center gap-2 text-sm font-medium sm:gap-3"
                     >
                         <li v-for="item in items" :key="item.label">
                             <component
@@ -70,7 +70,7 @@ withDefaults(
                     </ul>
                 </nav>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 lg:justify-self-end">
                     <span
                         class="rounded-full border border-black/10 bg-black/5 px-3 py-1 text-xs text-foreground backdrop-blur dark:border-white/10 dark:bg-white/5"
                     >
@@ -80,7 +80,7 @@ withDefaults(
             </div>
 
             <p
-                class="mt-4 text-center text-[10px] text-muted-foreground sm:text-xs md:mt-8"
+                class="mt-6 text-center text-[10px] text-muted-foreground sm:text-xs md:mt-8"
             >
                 © {{ year }} Muammar Aufar. All rights reserved.
             </p>
