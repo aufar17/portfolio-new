@@ -542,6 +542,35 @@ useMotion(root, ({ reduce, desktop }) => {
     const footer = document.querySelector('footer');
     const created = performance.now();
 
+    // Both triggers run to the bottom of the page. Scrolled right to the
+    // bottom, ScrollTrigger counts that as having left (no longer active),
+    // so "past the start" is read from the scroll position instead of
+    // `isActive`; otherwise Abot flew back to the hero at the very bottom.
+    // A jump over the whole range (End key, restored scroll) toggles
+    // nothing, so updates and refreshes are checked too; only a change acts.
+    const pastStart = (self: ScrollTrigger) => self.scroll() > self.start;
+
+    // Starts in the hero, as before any trigger fires.
+    let inCorner = false;
+    const toCorner = (self: ScrollTrigger) => {
+        const past = pastStart(self);
+
+        if (past !== inCorner) {
+            inCorner = past;
+            fly(past, performance.now() - created < 500 || isIntroCovering());
+        }
+    };
+
+    const stepAside = (self: ScrollTrigger) => {
+        // On phones it steps aside for the footer.
+        const hide = pastStart(self) && !desktop;
+
+        if (hide !== footerHidden) {
+            footerHidden = hide;
+            syncCorner();
+        }
+    };
+
     const triggers = [
         // Abot takes off while the hero robot is still in sight near the
         // top (on phones, where it sits above the text: half out of sight)
@@ -552,22 +581,18 @@ useMotion(root, ({ reduce, desktop }) => {
                 trigger: hero,
                 start: desktop ? 'center 20%' : 'center top',
                 end: 'max',
-                onToggle: (self) =>
-                    fly(
-                        self.isActive,
-                        performance.now() - created < 500 || isIntroCovering(),
-                    ),
+                onToggle: toCorner,
+                onUpdate: toCorner,
+                onRefresh: toCorner,
             }),
         footer &&
             ScrollTrigger.create({
                 trigger: footer,
                 start: 'top bottom',
                 end: 'max',
-                onToggle: (self) => {
-                    // On phones it steps aside for the footer.
-                    footerHidden = self.isActive && !desktop;
-                    syncCorner();
-                },
+                onToggle: stepAside,
+                onUpdate: stepAside,
+                onRefresh: stepAside,
             }),
     ];
 
