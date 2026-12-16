@@ -7,6 +7,7 @@ import Textarea from 'primevue/textarea';
 import AdminPage from '@/components/admin/AdminPage.vue';
 import DialogForm from '@/components/admin/DialogForm.vue';
 import FormField from '@/components/admin/FormField.vue';
+import RichTextGuide from '@/components/admin/RichTextGuide.vue';
 import RowActions from '@/components/admin/RowActions.vue';
 import BasedDataTable from '@/components/ui/table/BasedDataTable.vue';
 import { worksAdmin } from '@/routes';
@@ -147,11 +148,12 @@ const {
                     :id="id"
                     v-model="form.desc"
                     :invalid="invalid"
-                    rows="3"
+                    rows="5"
                     auto-resize
                     placeholder="Description"
                     required
                 />
+                <RichTextGuide :text="form.desc" intro-title="Description" />
             </FormField>
 
             <FormField

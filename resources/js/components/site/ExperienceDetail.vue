@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { splitSections } from '@/lib/richText';
+import RichText from './RichText.vue';
 import type { ExperienceEntry } from './types';
 
 /**
@@ -6,10 +9,13 @@ import type { ExperienceEntry } from './types';
  * description. `compact` leaves the heading out, for the mobile accordion
  * whose trigger already shows it.
  */
-defineProps<{
+const props = defineProps<{
     entry: ExperienceEntry;
     compact?: boolean;
 }>();
+
+// "## Heading" lines in the description become small titles here.
+const sections = computed(() => splitSections(props.entry.body));
 </script>
 
 <template>
@@ -60,35 +66,21 @@ defineProps<{
 
         <div
             v-if="entry.body.length"
-            class="space-y-4 border-t border-border"
+            class="space-y-5 border-t border-border text-sm leading-relaxed text-muted-foreground sm:text-base"
             :class="compact ? 'mt-4 pt-4' : 'mt-5 pt-5'"
         >
-            <template v-for="(block, index) in entry.body" :key="index">
-                <p
-                    v-if="block.type === 'text'"
-                    class="leading-relaxed text-pretty text-muted-foreground"
-                    :class="
-                        index === 0 && !compact
-                            ? 'text-base sm:text-lg'
-                            : 'text-sm sm:text-base'
-                    "
+            <div v-for="(section, index) in sections" :key="index">
+                <h4
+                    v-if="section.title"
+                    class="mb-3 text-xs font-semibold tracking-wider text-foreground uppercase"
                 >
-                    {{ block.text }}
-                </p>
-                <ul v-else class="space-y-3">
-                    <li
-                        v-for="(line, i) in block.items"
-                        :key="i"
-                        class="relative pl-5 text-sm leading-relaxed text-pretty text-foreground sm:text-base"
-                    >
-                        <span
-                            class="absolute top-[0.6em] left-0.5 size-1.5 rounded-full bg-brand-red"
-                            aria-hidden="true"
-                        />
-                        {{ line }}
-                    </li>
-                </ul>
-            </template>
+                    {{ section.title }}
+                </h4>
+                <RichText
+                    :blocks="section.blocks"
+                    :lead="index === 0 && !compact"
+                />
+            </div>
         </div>
     </article>
 </template>

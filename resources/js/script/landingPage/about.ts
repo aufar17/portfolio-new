@@ -1,10 +1,7 @@
 import { BriefcaseBusiness, GraduationCap } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import type {
-    ExperienceBlock,
-    ExperienceEntry,
-    SegmentOption,
-} from '@/components/site/types';
+import type { ExperienceEntry, SegmentOption } from '@/components/site/types';
+import { parseRichText } from '@/lib/richText';
 import { storageUrl } from '@/lib/utils';
 import { gsap, ScrollTrigger } from '@/motion/gsap';
 import { useMotion } from '@/motion/useMotion';
@@ -47,7 +44,7 @@ export function UserAboutScript({
                     { label: 'Period', value: work.date_range },
                     { label: 'Duration', value: duration },
                 ]),
-                body: toBlocks(work.desc),
+                body: parseRichText(work.desc),
             };
         }),
     );
@@ -67,7 +64,7 @@ export function UserAboutScript({
                     { label: 'Period', value: education.date_range },
                     { label: 'Duration', value: duration },
                 ]),
-                body: toBlocks(education.description),
+                body: parseRichText(education.description),
             };
         }),
     );
@@ -195,36 +192,4 @@ function durationLabel(start?: string | null, end?: string | null) {
     ].filter(Boolean);
 
     return parts.length ? parts.join(' ') : yearOnly ? '< 1 yr' : '1 mo';
-}
-
-const BULLET = /^\s*(?:[-*•–]|\d+[.)])\s+/;
-
-/**
- * Splits a free-text description into paragraphs and bullet lists: lines
- * starting with "-", "*", "•" or "1." become list items, other lines
- * paragraphs.
- */
-function toBlocks(text?: string | null): ExperienceBlock[] {
-    const blocks: ExperienceBlock[] = [];
-
-    (text ?? '')
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .forEach((line) => {
-            const last = blocks.at(-1);
-
-            if (!BULLET.test(line)) {
-                blocks.push({ type: 'text', text: line });
-            } else if (last?.type === 'list') {
-                last.items.push(line.replace(BULLET, ''));
-            } else {
-                blocks.push({
-                    type: 'list',
-                    items: [line.replace(BULLET, '')],
-                });
-            }
-        });
-
-    return blocks;
 }

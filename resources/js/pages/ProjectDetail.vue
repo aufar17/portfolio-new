@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { ExternalLink, Github, MonitorCog } from 'lucide-vue-next';
+import { computed } from 'vue';
 import DetailLayout from '@/components/site/DetailLayout.vue';
 import InfoCard from '@/components/site/InfoCard.vue';
+import Reveal from '@/components/site/Reveal.vue';
+import RichText from '@/components/site/RichText.vue';
 import LandingPageLayout from '@/layouts/LandingPageLayout.vue';
+import { parseRichText, splitSections } from '@/lib/richText';
 import { storageUrl } from '@/lib/utils';
 import { mediaTransitionName } from '@/motion/transition';
 import { allProjects } from '@/routes';
@@ -11,6 +15,14 @@ import { allProjects } from '@/routes';
 const props = defineProps<{
     project: any;
 }>();
+
+// The description's text before its first "## heading" is the overview;
+// every heading after it opens a section of its own (lib/richText.ts).
+const sections = computed(() =>
+    splitSections(parseRichText(props.project.description)),
+);
+const overview = computed(() => sections.value[0].blocks);
+const more = computed(() => sections.value.slice(1));
 </script>
 
 <template>
@@ -77,7 +89,25 @@ const props = defineProps<{
             </template>
 
             <template #overview>
-                <p>{{ project.description }}</p>
+                <RichText :blocks="overview" />
+            </template>
+
+            <template #sections>
+                <Reveal
+                    v-for="(section, index) in more"
+                    :key="index"
+                    as="section"
+                    class="mt-12 max-w-3xl md:mt-16"
+                >
+                    <h2 class="text-subheading font-bold text-foreground">
+                        {{ section.title }}
+                    </h2>
+                    <div
+                        class="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg md:leading-relaxed"
+                    >
+                        <RichText :blocks="section.blocks" />
+                    </div>
+                </Reveal>
             </template>
         </DetailLayout>
     </LandingPageLayout>

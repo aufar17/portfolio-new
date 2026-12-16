@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import ExperienceExplorer from '@/components/site/ExperienceExplorer.vue';
 import IdCard from '@/components/site/IdCard.vue';
 import Reveal from '@/components/site/Reveal.vue';
+import RichInline from '@/components/site/RichInline.vue';
 import SectionHeading from '@/components/site/SectionHeading.vue';
 import SegmentedControl from '@/components/site/SegmentedControl.vue';
+import { parseInline } from '@/lib/richText';
 import { ScrollTrigger } from '@/motion/gsap';
 import { UserAboutScript } from '@/script/landingPage/about';
 
@@ -28,6 +31,16 @@ const {
     works: props.works ?? [],
     educations: props.educations ?? [],
 });
+
+// The bio keeps its line breaks exactly as typed (pre-line), with
+// ==highlights== in yellow.
+const bio = computed(() =>
+    parseInline(
+        String(props.personal?.about ?? '')
+            .replace(/\r\n?/g, '\n')
+            .trim(),
+    ),
+);
 
 // The panels differ in height, so later triggers need re-measuring.
 const refreshScroll = () => ScrollTrigger.refresh();
@@ -55,9 +68,9 @@ const refreshScroll = () => ScrollTrigger.refresh();
             <div class="flex flex-col gap-8 md:gap-10">
                 <Reveal :delay="0.1">
                     <p
-                        class="text-base leading-relaxed text-pretty text-muted-foreground md:text-lg md:leading-relaxed"
+                        class="text-base leading-relaxed text-pretty whitespace-pre-line text-muted-foreground md:text-lg md:leading-relaxed"
                     >
-                        {{ personal.about }}
+                        <RichInline :segments="bio" />
                     </p>
                 </Reveal>
 

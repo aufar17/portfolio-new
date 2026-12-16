@@ -3,16 +3,19 @@ import { Link } from '@inertiajs/vue3';
 import { ArrowUpRight, MonitorCog } from 'lucide-vue-next';
 import type { ComponentPublicInstance } from 'vue';
 import { computed, ref } from 'vue';
+import { previewInline } from '@/lib/richText';
 import { storageUrl } from '@/lib/utils';
 import { mediaTransitionName, shareElement } from '@/motion/transition';
 import { useTilt } from '@/motion/useTilt';
 import { projectDetail } from '@/routes';
+import RichInline from './RichInline.vue';
 
 const props = defineProps<{
     project: any;
 }>();
 
 const image = storageUrl(props.project.image);
+const preview = computed(() => previewInline(props.project.description));
 
 const mediaBox = ref<HTMLElement | null>(null);
 
@@ -68,9 +71,9 @@ useTilt(computed(() => (link.value?.$el as HTMLElement | undefined) ?? null));
                 {{ project.title }}
             </h3>
             <p
-                class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground"
+                class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground"
             >
-                {{ project.description }}
+                <RichInline :segments="preview" />
             </p>
 
             <ul

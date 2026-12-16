@@ -1729,3 +1729,20 @@ Verifikasi (build, CDP): 1280 light — dialog hero terbuka sendiri ±5 detik se
 Laporan user: saat scroll mentok bawah, Abot terbang kembali ke tengah (hero). Penyebab: trigger terbang di `MiniBot.vue` memakai `end: 'max'` + `onToggle(self.isActive)`. Tepat di scroll maksimum ScrollTrigger menganggap trigger sudah *leave* (tidak aktif), jadi `fly(false)`. Trigger footer bernasib sama (di mobile Abot mini muncul lagi di atas footer di dasar halaman). Selain itu, lompatan melewati seluruh rentang (tombol End, posisi scroll dipulihkan saat reload) tidak memicu `onToggle` sama sekali.
 
 Perbaikan: arah dibaca dari posisi scroll (`self.scroll() > self.start`), dicek di `onToggle`, `onUpdate`, dan `onRefresh`, dan hanya bertindak bila berubah. Verifikasi (build, 1280 light & 390 dark): `max − 1` dan `max` → Abot tetap di pojok (desktop) / tersembunyi untuk footer (mobile); naik lagi → muncul; reload lalu lompat ke dasar, lompat ke dasar/atas → benar; tanpa error console.
+
+### [x] R26 — Deskripsi berformat: section, bullet, highlight (2026-12-16)
+
+Permintaan user: section tambahan setelah Overview di project detail yang bisa ditambah dari admin, bullet seperti di work history, preview project hanya 3–4 baris dengan "…", dan highlight kuning pada kata/kalimat. Backend tidak diubah: semuanya disimpan di kolom `description` yang sudah ada (`TEXT`, validasi `nullable|string`).
+
+- **Format** (`lib/richText.ts`, satu parser untuk project & work): `## Judul` = section baru; `- item` (juga `*`, `•`, `1.`) = bullet; `==teks==` = highlight; baris lain = paragraf; teks sebelum `##` pertama = Overview. Tidak pernah di-render sebagai HTML (aman XSS); `==` yang tidak ditutup tampil apa adanya; heading tanpa isi diabaikan.
+- **Render**: `site/RichText.vue` (paragraf + bullet titik `bg-brand-red`) dan `site/RichInline.vue` (`<mark>` kuning: `bg-yellow-300/70`, dark `bg-yellow-300/25 text-yellow-100`, `box-decoration-clone` untuk highlight multi-baris).
+- **Project detail**: Overview tetap judul tetap; tiap `##` jadi `<section>` sendiri dengan `h2` gaya yang sama, lewat slot baru `sections` di `DetailLayout.vue` (Reveal per section).
+- **Preview**: `previewInline` mengambil teks Overview (fallback: section pertama) sebagai satu baris inline (bullet jadi "•"); showcase landing `line-clamp-4`, kartu All Projects `line-clamp-3` (sebelumnya 2). Deskripsi showcase pindah dari `data-lines` (SplitText) ke `data-meta` (fade), karena split per baris membatalkan clamp saat animasi.
+- **Work history**: `about.ts` memakai parser yang sama (parser lama `toBlocks` dihapus), jadi highlight dan `##` (judul kecil uppercase) juga berlaku di deskripsi Work.
+- **Admin**: `admin/RichTextGuide.vue` di bawah textarea Projects (8 baris + placeholder contoh) dan Works: contekan format + pratinjau yang bisa dibuka.
+
+Verifikasi: parser diuji langsung di Node (section, bullet campuran, highlight, `==` tak tertutup, kosong, fallback preview). Tampilan diuji dengan menyisipkan deskripsi contoh ke props Inertia lewat CDP (database tidak diubah), 1280 light & 390 dark: section Overview/Key Role/Challenges, 4 highlight, 5 bullet; preview landing 4 baris terpotong "…"; 6/6 kartu listing terpotong; tanpa error console. Form admin tidak diuji visual (butuh login); type check & build lolos.
+
+### [x] R27 — About me: baris baru persis seperti di editor + highlight (2026-12-16)
+
+`About.vue`: bio (`personal.about`) dirender `whitespace-pre-line` (Enter dan baris kosong tampil persis seperti diketik; CRLF dinormalkan ke LF, spasi awal/akhir di-trim) dengan `==teks==` → `<mark>` kuning lewat `parseInline` + `RichInline`. Bullet/`##` sengaja tidak diproses di sini, supaya teksnya tampil apa adanya. `PersonalAdmin.vue`: hint di bawah textarea About. Verifikasi (bio contoh disisipkan lewat CDP, database tidak diubah; 1280 light, 390 dark): `textContent` sama persis dengan input (tanpa spasi liar dari template), 3 highlight, tinggi 4 baris di desktop (2 baris + 1 kosong + 1 baris); tanpa error console.

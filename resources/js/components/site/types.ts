@@ -1,4 +1,5 @@
 import type { Component } from 'vue';
+import type { RichBlock } from '@/lib/richText';
 
 export type SegmentOption<V extends string> = {
     value: V;
@@ -7,10 +8,6 @@ export type SegmentOption<V extends string> = {
     /** Shown as a small badge next to the label. */
     count?: number;
 };
-
-/** A paragraph, or a run of bullet lines, from a free-text description. */
-export type ExperienceBlock =
-    { type: 'text'; text: string } | { type: 'list'; items: string[] };
 
 /** One work or education entry for `ExperienceExplorer`. */
 export type ExperienceEntry = {
@@ -23,5 +20,6 @@ export type ExperienceEntry = {
     current: boolean;
     /** Employment type or degree, period and duration. */
     facts: { label: string; value: string }[];
-    body: ExperienceBlock[];
+    /** The description, parsed by lib/richText.ts. */
+    body: RichBlock[];
 };

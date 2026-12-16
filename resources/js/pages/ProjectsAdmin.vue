@@ -11,12 +11,21 @@ import DialogForm from '@/components/admin/DialogForm.vue';
 import FormField from '@/components/admin/FormField.vue';
 import ImagePreviewDialog from '@/components/admin/ImagePreviewDialog.vue';
 import ImageUploadField from '@/components/admin/ImageUploadField.vue';
+import RichTextGuide from '@/components/admin/RichTextGuide.vue';
 import RowActions from '@/components/admin/RowActions.vue';
 import BasedDataTable from '@/components/ui/table/BasedDataTable.vue';
 import { storageUrl } from '@/lib/utils';
 import { projectsAdmin } from '@/routes';
 import { useProjectScript } from '@/script/admin/projects';
 import type { BreadcrumbItem } from '@/types';
+
+const descriptionPlaceholder = [
+    'What is this project about? (overview)',
+    '',
+    '## Key Role',
+    '- Built the ==REST API== with Laravel',
+    '- Designed the admin dashboard',
+].join('\n');
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Projects', href: projectsAdmin().url },
@@ -235,10 +244,11 @@ const {
                     :id="id"
                     v-model="form.description"
                     :invalid="invalid"
-                    rows="3"
+                    rows="8"
                     auto-resize
-                    placeholder="What is this project about?"
+                    :placeholder="descriptionPlaceholder"
                 />
+                <RichTextGuide :text="form.description" />
             </FormField>
 
             <FormField

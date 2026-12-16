@@ -122,6 +122,7 @@ const { fileInput, form, avatarUrl, handleFile, submit } = usePersonalScript(
                     id="personal-about"
                     label="About"
                     :error="form.errors.about"
+                    hint="Line breaks show exactly as typed. Wrap words in ==double equals== for a yellow highlight."
                     required
                 >
                     <Textarea

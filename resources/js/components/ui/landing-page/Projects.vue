@@ -12,9 +12,11 @@ import CtaLink from '@/components/site/CtaLink.vue';
 import DeckMedia from '@/components/site/DeckMedia.vue';
 import DeckShowcase from '@/components/site/DeckShowcase.vue';
 import Reveal from '@/components/site/Reveal.vue';
+import RichInline from '@/components/site/RichInline.vue';
 import SectionHeading from '@/components/site/SectionHeading.vue';
 import SegmentedControl from '@/components/site/SegmentedControl.vue';
 import type { SegmentOption } from '@/components/site/types';
+import { previewInline } from '@/lib/richText';
 import { storageUrl } from '@/lib/utils';
 import {
     gsap,
@@ -149,11 +151,14 @@ useMotion(skillsBox, ({ reduce }) => {
                 >
                     {{ item.title }}
                 </h3>
+                <!-- Overview only, cut at four lines with "…" so the detail page
+                     is worth opening. Faded, not split into lines: a split
+                     would undo the clamp while it plays. -->
                 <p
-                    data-lines
-                    class="mt-4 leading-relaxed text-pretty text-muted-foreground"
+                    data-meta
+                    class="mt-4 line-clamp-4 leading-relaxed text-pretty text-muted-foreground"
                 >
-                    {{ item.description }}
+                    <RichInline :segments="previewInline(item.description)" />
                 </p>
                 <ul
                     v-if="item.tech_list?.length"

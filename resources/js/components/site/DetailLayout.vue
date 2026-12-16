@@ -192,6 +192,9 @@ useMotion(root, ({ reduce, mobile }, context) => {
             </div>
         </Reveal>
 
+        <!-- More sections after the overview, same width and rhythm -->
+        <slot name="sections" />
+
         <ImageLightbox v-model:open="lightboxOpen" :src="image" :alt="title" />
     </article>
 </template>
